@@ -7,6 +7,7 @@
 use ya_music::{
     AccessToken, Account, Client, LyricsFormat, PlaylistVisibility, SearchScope, StationDiversity,
     StationId, StationSettings, StreamQuality, WaveFeedback, WizardCell, WizardGrowth,
+    WizardPosition,
 };
 
 /// "Clint Eastwood" by Gorillaz.
@@ -276,7 +277,7 @@ async fn the_wizard_offers_artists() {
     );
     assert!(!first.artists.is_empty());
 
-    let grid: Vec<WizardCell> = first
+    let mut grid: Vec<WizardCell> = first
         .artists
         .iter()
         .filter_map(|offered| {
@@ -287,10 +288,25 @@ async fn the_wizard_offers_artists() {
         })
         .collect();
     assert!(!grid.is_empty(), "no artist has a position");
+    println!(
+        "positions: {:?}",
+        grid.iter().map(|cell| cell.position).collect::<Vec<_>>()
+    );
+
+    // Only empty cells are filled, so ask for one more row.
+    let next_row = grid.iter().map(|cell| cell.position.y).max().unwrap_or(0) + 1;
+    let mut columns: Vec<i32> = grid.iter().map(|cell| cell.position.x).collect();
+    columns.sort_unstable();
+    columns.dedup();
+    grid.extend(columns.into_iter().map(|x| WizardCell {
+        artist_id: None,
+        position: WizardPosition { x, y: next_row },
+    }));
 
     let similar = client
         .wizard_similar_artists(&grid, None, growth)
         .await
         .expect("similar artists");
-    println!("similar: {} artists", similar.artists.len());
+    println!("wizard similar: {} artists", similar.artists.len());
+    assert!(!similar.artists.is_empty(), "the empty row was not filled");
 }
