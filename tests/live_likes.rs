@@ -16,8 +16,8 @@ const ALBUM: u64 = 9_018_708;
 
 async fn authenticated() -> Option<Client> {
     let token = AccessToken::from_env().expect("the environment is readable")?;
-    let client = Client::authenticated(&token).ok()?;
-    client.account().await.ok()?;
+    let client = Client::authenticated(&token).expect("a token builds a client");
+    client.account().await.expect("YM_TOKEN is accepted");
     Some(client)
 }
 

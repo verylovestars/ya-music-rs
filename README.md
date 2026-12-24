@@ -84,6 +84,9 @@ on [docs.rs](https://docs.rs/ya-music).
 
 `cargo test` needs no network. It also compiles the usage example above.
 
+`scripts/live-test.sh` asks for a token and runs the live tests in `tests/`. Name
+test files to run only those: `scripts/live-test.sh live_catalog`.
+
 The `#[ignore]`d tests need the network, and most of them a real account whose
 token is read from `YM_TOKEN`. Run them with `cargo test -- --ignored --nocapture`,
 or add `--features dotenv` before the first `--` to read `YM_TOKEN` from `.env`:

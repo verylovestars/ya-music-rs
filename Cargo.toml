@@ -9,7 +9,7 @@ repository = "https://github.com/verylovestars/ya-music-rs"
 readme = "README.md"
 keywords = ["yandex", "music", "api", "client", "streaming"]
 categories = ["api-bindings", "multimedia::audio"]
-exclude = ["/.github", "/.agents", "fixtures/probe_*.json"]
+exclude = ["/.github", "/.agents", "/scripts", "fixtures/probe_*.json"]
 
 [lints.rust]
 missing_docs = "warn"

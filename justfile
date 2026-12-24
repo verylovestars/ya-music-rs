@@ -14,6 +14,10 @@ test:
   cargo nextest run || cargo test
   @if [ -f src/lib.rs ] || grep -qE '^\[workspace\]|^\[lib\]' Cargo.toml; then cargo test --doc; fi
 
+# Live tests against the real service. Asks for the token.
+live *tests:
+  ./scripts/live-test.sh {{tests}}
+
 cov:
   cargo llvm-cov --all-features --workspace
 
