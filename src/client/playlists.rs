@@ -226,11 +226,11 @@ fn removal_ranges(entries: &[Option<PlaylistEntry>], track_ids: &[String]) -> Ve
 mod tests {
     use super::*;
 
-    fn entry(id: &str) -> Option<PlaylistEntry> {
-        Some(PlaylistEntry {
+    fn entry(id: &str) -> PlaylistEntry {
+        PlaylistEntry {
             track_id: id.to_owned(),
             album_id: Some(1),
-        })
+        }
     }
 
     fn ids(list: &[&str]) -> Vec<String> {
@@ -240,12 +240,12 @@ mod tests {
     #[test]
     fn runs_are_removed_from_the_end() {
         let entries = [
-            entry("a"),
-            entry("b"),
-            entry("c"),
+            Some(entry("a")),
+            Some(entry("b")),
+            Some(entry("c")),
             None,
-            entry("b"),
-            entry("a"),
+            Some(entry("b")),
+            Some(entry("a")),
         ];
 
         assert_eq!(

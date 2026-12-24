@@ -80,7 +80,6 @@ impl Client {
     }
 
     /// A builder, for a client with a proxy.
-    #[must_use]
     pub fn builder() -> ClientBuilder {
         ClientBuilder::default()
     }
@@ -126,19 +125,28 @@ impl Client {
 
     /// Fetch the account, and remember its id for library calls.
     ///
-    /// Also validates the token: a rejected one fails here. An anonymous client
-    /// succeeds.
+    /// Also validates the token: a rejected one fails here. So does one the service
+    /// accepts but ties to no account, with [`Error::InvalidCredentials`]. An
+    /// anonymous client succeeds.
     pub async fn account(&self) -> Result<Account, Error> {
         let status: AccountStatus = self
             .fetch(self.endpoints.account_status(), "the account status")
             .await?;
 
-        if let (Auth::Account { uid }, Some(account_uid)) = (&self.auth, status.account.uid) {
-            // Already set after the first call. A token's account does not change.
-            let _ = uid.set(account_uid);
-        }
+        self.remember_account_uid(status.account.uid)?;
 
         Ok(Account::from_wire(status))
+    }
+
+    /// Keep the id the service answered with. The service can answer a token it does
+    /// not recognise as if there were none, with success and no id.
+    fn remember_account_uid(&self, answered: Option<u64>) -> Result<(), Error> {
+        if let Auth::Account { uid } = &self.auth {
+            // Already set after the first call. A token's account does not change.
+            let _ = uid.set(answered.ok_or(Error::InvalidCredentials)?);
+        }
+
+        Ok(())
     }
 
     /// How much of a track this session may play.
@@ -576,6 +584,21 @@ mod tests {
 
         assert!(client.is_authenticated());
         assert!(client.require_token().is_ok());
+    }
+
+    #[test]
+    fn a_token_with_no_account_is_rejected() {
+        let client = Client::authenticated(&AccessToken::new("a-token")).expect("built");
+
+        assert!(matches!(
+            client.remember_account_uid(None),
+            Err(Error::InvalidCredentials)
+        ));
+        assert!(client.remember_account_uid(Some(7)).is_ok());
+        assert!(matches!(client.account_uid(), Ok(7)));
+
+        let anonymous = Client::anonymous().expect("built");
+        assert!(anonymous.remember_account_uid(None).is_ok());
     }
 
     #[test]

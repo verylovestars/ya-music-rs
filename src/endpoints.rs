@@ -3,7 +3,7 @@
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
-use base64::engine::general_purpose::STANDARD_NO_PAD;
+use base64::engine::general_purpose::{STANDARD, STANDARD_NO_PAD};
 use hmac::{Hmac, KeyInit, Mac};
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
@@ -380,23 +380,18 @@ fn unix_now() -> u64 {
         .as_secs()
 }
 
-/// HMAC-SHA256 of `data` with the request-signing key, in base64.
-fn sign(data: &str, padded: bool) -> String {
+/// HMAC-SHA256 of `data` with the request-signing key.
+fn sign(data: &str) -> impl AsRef<[u8]> {
     let mut mac = Hmac::<Sha256>::new_from_slice(FILE_INFO_KEY.as_bytes())
         // ohmyrust:allow PROD_UNWRAP reason="HMAC-SHA256 accepts keys of any length, new_from_slice cannot fail"
         .expect("HMAC accepts a key of any length");
     mac.update(data.as_bytes());
-    let bytes = mac.finalize().into_bytes();
 
-    if padded {
-        base64::engine::general_purpose::STANDARD.encode(bytes)
-    } else {
-        STANDARD_NO_PAD.encode(bytes)
-    }
+    mac.finalize().into_bytes()
 }
 
 fn lyrics_url(id: &str, format: &str, timestamp: u64) -> Url {
-    let sign = sign(&format!("{id}{timestamp}"), true);
+    let sign = STANDARD.encode(sign(&format!("{id}{timestamp}")));
 
     Url::parse_with_params(
         &format!("{API_URL}tracks/{}/lyrics", escape(id)),
@@ -471,10 +466,10 @@ fn join(ids: &[u64]) -> String {
 fn file_info_url(id: &str, tier: &str, codecs: &[&str], timestamp: u64) -> Url {
     const TRANSPORT: &str = "raw";
 
-    let sign = sign(
-        &format!("{timestamp}{id}{tier}{}{TRANSPORT}", codecs.concat()),
-        false,
-    );
+    let sign = STANDARD_NO_PAD.encode(sign(&format!(
+        "{timestamp}{id}{tier}{}{TRANSPORT}",
+        codecs.concat()
+    )));
 
     Url::parse_with_params(
         &format!("{API_URL}get-file-info"),

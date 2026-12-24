@@ -18,10 +18,6 @@ async fn authenticated() -> Option<(Client, Account)> {
 
     let client = Client::authenticated(&token).expect("a token builds a client");
     let account = client.account().await.expect("YM_TOKEN is accepted");
-    assert!(
-        account.label().is_some(),
-        "the service treats YM_TOKEN as signed out"
-    );
 
     Some((client, account))
 }
