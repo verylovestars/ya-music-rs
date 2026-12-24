@@ -1,8 +1,9 @@
 use keyring::{Entry, Error as KeyringError};
 
-use crate::token::AccessToken;
+use crate::token::{AccessToken, RefreshToken};
 
-const ENTRY_NAME: &str = "oauth-access-token";
+const ACCESS_ENTRY: &str = "oauth-access-token";
+const REFRESH_ENTRY: &str = "oauth-refresh-token";
 
 /// Why the OS keychain could not be used.
 #[derive(Debug, thiserror::Error)]
@@ -17,7 +18,7 @@ pub enum TokenStoreError {
     Refused(#[source] KeyringError),
 }
 
-/// Keeps the access token in the OS keychain.
+/// Keeps the access token, and optionally the refresh token, in the OS keychain.
 #[derive(Debug, Clone)]
 pub struct TokenStore {
     service: String,
@@ -32,38 +33,64 @@ impl TokenStore {
         }
     }
 
-    /// The stored token, or `None` when there is none.
+    /// The stored access token, or `None` when there is none.
     pub fn load(&self) -> Result<Option<AccessToken>, TokenStoreError> {
-        match self.entry()?.get_password() {
-            Ok(value) => Ok(Some(AccessToken::new(value))),
-            Err(KeyringError::NoEntry) => Ok(None),
-            Err(error) => Err(TokenStoreError::Refused(error)),
-        }
+        Ok(self.read(ACCESS_ENTRY)?.map(AccessToken::new))
     }
 
-    /// Store the token, replacing any earlier one.
+    /// Store the access token, replacing any earlier one.
     pub fn save(&self, token: &AccessToken) -> Result<(), TokenStoreError> {
-        self.entry()?
-            .set_password(token.expose())
-            .map_err(TokenStoreError::Refused)
+        self.write(ACCESS_ENTRY, token.expose())
     }
 
-    /// Remove the token. Removing one that is already absent succeeds.
+    /// The stored refresh token, or `None` when there is none.
+    pub fn load_refresh(&self) -> Result<Option<RefreshToken>, TokenStoreError> {
+        Ok(self.read(REFRESH_ENTRY)?.map(RefreshToken::new))
+    }
+
+    /// Store the refresh token, replacing any earlier one.
+    pub fn save_refresh(&self, token: &RefreshToken) -> Result<(), TokenStoreError> {
+        self.write(REFRESH_ENTRY, token.expose())
+    }
+
+    /// Remove both tokens. Removing what is already absent succeeds.
     pub fn clear(&self) -> Result<(), TokenStoreError> {
-        match self.entry()?.delete_credential() {
-            Ok(()) | Err(KeyringError::NoEntry) => Ok(()),
-            Err(error) => Err(TokenStoreError::Refused(error)),
-        }
+        // Try both, so that one failure does not leave the other token behind.
+        let access = self.remove(ACCESS_ENTRY);
+        let refresh = self.remove(REFRESH_ENTRY);
+
+        access.and(refresh)
     }
 
     /// Whether the keychain can be used on this machine.
     #[must_use]
     pub fn is_available(&self) -> bool {
-        self.entry().is_ok()
+        self.entry(ACCESS_ENTRY).is_ok()
     }
 
-    fn entry(&self) -> Result<Entry, TokenStoreError> {
-        Entry::new(&self.service, ENTRY_NAME).map_err(TokenStoreError::Unavailable)
+    fn read(&self, name: &str) -> Result<Option<String>, TokenStoreError> {
+        match self.entry(name)?.get_password() {
+            Ok(value) => Ok(Some(value)),
+            Err(KeyringError::NoEntry) => Ok(None),
+            Err(error) => Err(TokenStoreError::Refused(error)),
+        }
+    }
+
+    fn write(&self, name: &str, value: &str) -> Result<(), TokenStoreError> {
+        self.entry(name)?
+            .set_password(value)
+            .map_err(TokenStoreError::Refused)
+    }
+
+    fn remove(&self, name: &str) -> Result<(), TokenStoreError> {
+        match self.entry(name)?.delete_credential() {
+            Ok(()) | Err(KeyringError::NoEntry) => Ok(()),
+            Err(error) => Err(TokenStoreError::Refused(error)),
+        }
+    }
+
+    fn entry(&self, name: &str) -> Result<Entry, TokenStoreError> {
+        Entry::new(&self.service, name).map_err(TokenStoreError::Unavailable)
     }
 }
 

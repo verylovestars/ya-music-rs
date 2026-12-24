@@ -1,4 +1,5 @@
 use std::fmt;
+use std::time::Duration;
 
 use crate::config::{load_dotenv, optional_var};
 use crate::error::Error;
@@ -49,6 +50,40 @@ impl fmt::Display for AccessToken {
     }
 }
 
+/// Gets a new access token when the old one expires. `Debug` does not print it.
+#[derive(Clone, PartialEq, Eq)]
+pub struct RefreshToken(String);
+
+impl RefreshToken {
+    /// Wrap a raw refresh token.
+    pub fn new(value: impl Into<String>) -> Self {
+        Self(value.into())
+    }
+
+    /// The raw refresh token.
+    #[must_use]
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for RefreshToken {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("RefreshToken(<redacted>)")
+    }
+}
+
+/// What a sign-in or a refresh yields.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TokenGrant {
+    /// The token to build a [`crate::Client`] with.
+    pub access: AccessToken,
+    /// The token for [`crate::DeviceFlow::refresh`], when the service gave one.
+    pub refresh: Option<RefreshToken>,
+    /// How long the access token lasts from now, when the service said.
+    pub expires_in: Option<Duration>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,6 +97,17 @@ mod tests {
 
         assert!(!rendered.contains(SECRET));
         assert_eq!(rendered, "AccessToken(<redacted>)");
+    }
+
+    #[test]
+    fn a_grant_leaks_neither_token() {
+        let grant = TokenGrant {
+            access: AccessToken::new(SECRET),
+            refresh: Some(RefreshToken::new(SECRET)),
+            expires_in: None,
+        };
+
+        assert!(!format!("{grant:?}").contains(SECRET));
     }
 
     #[test]

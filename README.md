@@ -40,9 +40,10 @@ let page = client.search("Daft Punk", SearchScope::Tracks, 0).await?;
 let flow = DeviceFlow::new(Config::from_env()?)?;
 let grant = flow.begin().await?;
 println!("Open {} and enter {}", grant.verification_url, grant.user_code);
-let token = flow.poll_until_granted(&grant, tokio::time::sleep).await?;
+let tokens = flow.poll_until_granted(&grant, tokio::time::sleep).await?;
+// Keep `tokens.refresh`: `flow.refresh` turns it into a new access token.
 
-let client = Client::authenticated(&token)?;
+let client = Client::authenticated(&tokens.access)?;
 client.account().await?; // library calls need the account id this reads
 let liked = client.liked_track_ids().await?;
 # Ok(())

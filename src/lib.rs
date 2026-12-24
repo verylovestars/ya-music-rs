@@ -65,7 +65,7 @@ pub use station::{
     StationSettings,
 };
 pub use stream::{StreamQuality, StreamSource};
-pub use token::AccessToken;
+pub use token::{AccessToken, RefreshToken, TokenGrant};
 #[cfg(feature = "keyring")]
 pub use token_store::{TokenStore, TokenStoreError};
 pub use track::Track;

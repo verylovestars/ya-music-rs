@@ -1,6 +1,6 @@
 //! Sign-in with the OAuth Device Authorization Grant (RFC 8628).
 //!
-//! The returned token is not refreshed. When it expires, sign in again.
+//! The access token expires. [`DeviceFlow::refresh`] gets a new one without the user.
 
 use std::fmt;
 use std::future::Future;
@@ -13,7 +13,7 @@ use crate::config::Config;
 use crate::endpoints::build_http_client;
 use crate::error::Error;
 use crate::runtime::run_on_runtime;
-use crate::token::AccessToken;
+use crate::token::{AccessToken, RefreshToken, TokenGrant};
 
 const DEVICE_CODE_URL: &str = "https://oauth.yandex.ru/device/code";
 const TOKEN_URL: &str = "https://oauth.yandex.ru/token";
@@ -63,8 +63,8 @@ pub enum GrantStatus {
     /// The user has not confirmed yet, and the service wants 5 more seconds between
     /// this and all later polls.
     SlowDown,
-    /// The user confirmed, and this is the token.
-    Granted(AccessToken),
+    /// The user confirmed, and these are the tokens.
+    Granted(TokenGrant),
 }
 
 /// Signs in without handling the account's credentials.
@@ -137,7 +137,7 @@ impl DeviceFlow {
             }
 
             let body: TokenResponse = response.json().await?;
-            Ok(GrantStatus::Granted(AccessToken::new(body.access_token)))
+            Ok(GrantStatus::Granted(body.into()))
         })
         .await?
     }
@@ -149,11 +149,38 @@ impl DeviceFlow {
         &self,
         grant: &DeviceGrant,
         sleep: impl Fn(Duration) -> S,
-    ) -> Result<AccessToken, Error>
+    ) -> Result<TokenGrant, Error>
     where
         S: Future<Output = ()>,
     {
         poll_until_granted(grant, sleep, || self.poll_once(grant)).await
+    }
+
+    /// Get a new access token without the user.
+    ///
+    /// Fails with [`Error::InvalidCredentials`] when the refresh token is no longer
+    /// valid, so the user has to sign in again. The answer can carry a new refresh
+    /// token. When it does not, it carries `token`, which is still valid.
+    pub async fn refresh(&self, token: &RefreshToken) -> Result<TokenGrant, Error> {
+        let request = self.http.post(TOKEN_URL).form(&[
+            ("grant_type", "refresh_token"),
+            ("refresh_token", token.expose()),
+            ("client_id", &self.config.client_id),
+            ("client_secret", self.config.expose_client_secret()),
+        ]);
+
+        let mut grant = run_on_runtime(async move {
+            let response = request.send().await?;
+            if !response.status().is_success() {
+                return Err(OAuthError::read(response).await.into());
+            }
+
+            Ok::<TokenGrant, Error>(response.json::<TokenResponse>().await?.into())
+        })
+        .await??;
+        grant.refresh.get_or_insert_with(|| token.clone());
+
+        Ok(grant)
     }
 }
 
@@ -162,7 +189,7 @@ async fn poll_until_granted<S, P>(
     grant: &DeviceGrant,
     sleep: impl Fn(Duration) -> S,
     poll: impl Fn() -> P,
-) -> Result<AccessToken, Error>
+) -> Result<TokenGrant, Error>
 where
     S: Future<Output = ()>,
     P: Future<Output = Result<GrantStatus, Error>>,
@@ -175,7 +202,7 @@ where
         waited += interval;
 
         match poll().await? {
-            GrantStatus::Granted(token) => return Ok(token),
+            GrantStatus::Granted(tokens) => return Ok(tokens),
             GrantStatus::Pending => {}
             GrantStatus::SlowDown => interval += SLOW_DOWN_STEP,
         }
@@ -275,6 +302,21 @@ impl From<DeviceCodeResponse> for DeviceGrant {
 #[derive(Deserialize)]
 struct TokenResponse {
     access_token: String,
+    refresh_token: Option<String>,
+    expires_in: Option<u64>,
+}
+
+impl From<TokenResponse> for TokenGrant {
+    fn from(body: TokenResponse) -> Self {
+        Self {
+            access: AccessToken::new(body.access_token),
+            refresh: body
+                .refresh_token
+                .filter(|token| !token.trim().is_empty())
+                .map(RefreshToken::new),
+            expires_in: body.expires_in.map(Duration::from_secs),
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -304,7 +346,7 @@ mod tests {
     async fn poll_with(
         grant: &DeviceGrant,
         answers: Vec<GrantStatus>,
-    ) -> (Result<AccessToken, Error>, Vec<u64>) {
+    ) -> (Result<TokenGrant, Error>, Vec<u64>) {
         let answers = RefCell::new(answers.into_iter());
         let slept = RefCell::new(Vec::new());
 
@@ -355,13 +397,17 @@ mod tests {
 
     #[tokio::test]
     async fn a_confirmed_grant_yields_a_token() {
-        let granted = GrantStatus::Granted(AccessToken::new("granted-token"));
+        let granted = GrantStatus::Granted(TokenGrant {
+            access: AccessToken::new("granted-token"),
+            refresh: None,
+            expires_in: None,
+        });
         let answers = vec![GrantStatus::Pending, GrantStatus::Pending, granted];
 
         let (result, slept) = poll_with(&grant(1, 600), answers).await;
 
         assert_eq!(
-            result.expect("the grant was confirmed").expose(),
+            result.expect("the grant was confirmed").access.expose(),
             "granted-token"
         );
         assert_eq!(slept.len(), 3);
@@ -410,6 +456,23 @@ mod tests {
             Err(Error::Configuration(_))
         ));
         assert!(matches!(status("odd"), Err(Error::Service(name)) if name == "odd"));
+    }
+
+    #[test]
+    fn the_refresh_token_and_the_expiry_are_optional() {
+        let read = |body: &str| -> TokenGrant {
+            serde_json::from_str::<TokenResponse>(body)
+                .expect("a readable answer")
+                .into()
+        };
+
+        let full = read(r#"{"access_token":"a","refresh_token":"r","expires_in":60}"#);
+        assert_eq!(full.access.expose(), "a");
+        assert_eq!(full.refresh, Some(RefreshToken::new("r")));
+        assert_eq!(full.expires_in, Some(Duration::from_secs(60)));
+
+        let bare = read(r#"{"access_token":"a","refresh_token":""}"#);
+        assert_eq!((bare.refresh, bare.expires_in), (None, None));
     }
 
     #[test]
