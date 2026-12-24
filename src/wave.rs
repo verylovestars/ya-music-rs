@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use chrono::{DateTime, SecondsFormat, Utc};
+use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -99,7 +99,7 @@ impl WaveFeedback {
         }
     }
 
-    pub(crate) fn to_body(&self, station: &StationId, now: DateTime<Utc>) -> Value {
+    pub(crate) fn to_body(&self, station: &StationId, now: Timestamp) -> Value {
         let mut body = self.to_event(now);
         if matches!(self, Self::WaveStarted) {
             body["from"] = origin(station).into();
@@ -109,7 +109,7 @@ impl WaveFeedback {
     }
 
     /// The JSON body to send for a radio session, which names the batch in the body.
-    pub(crate) fn to_session_body(&self, now: DateTime<Utc>) -> Value {
+    pub(crate) fn to_session_body(&self, now: Timestamp) -> Value {
         let mut body = json!({ "event": self.to_event(now) });
         if let Some(batch_id) = self.batch_id() {
             body["batchId"] = batch_id.into();
@@ -118,8 +118,8 @@ impl WaveFeedback {
         body
     }
 
-    fn to_event(&self, now: DateTime<Utc>) -> Value {
-        let timestamp = now.to_rfc3339_opts(SecondsFormat::Millis, true);
+    fn to_event(&self, now: Timestamp) -> Value {
+        let timestamp = format!("{now:.3}");
         match self {
             Self::WaveStarted => json!({
                 "type": "radioStarted",
@@ -156,9 +156,7 @@ mod tests {
 
     #[test]
     fn a_skip_carries_the_track_and_the_seconds_played() {
-        let now = DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z")
-            .unwrap()
-            .with_timezone(&Utc);
+        let now = "2026-01-01T00:00:00.1239Z".parse::<Timestamp>().unwrap();
         let body = WaveFeedback::TrackSkipped {
             track_id: "42".into(),
             batch_id: "b".into(),
@@ -169,7 +167,7 @@ mod tests {
         assert_eq!(body["type"], "skip");
         assert_eq!(body["trackId"], "42");
         assert_eq!(body["totalPlayedSeconds"], 12.5);
-        assert_eq!(body["timestamp"], "2026-01-01T00:00:00.000Z");
+        assert_eq!(body["timestamp"], "2026-01-01T00:00:00.123Z");
     }
 
     #[test]
@@ -179,7 +177,8 @@ mod tests {
 
     #[test]
     fn a_start_names_its_origin() {
-        let from = |station| WaveFeedback::WaveStarted.to_body(&station, Utc::now())["from"].take();
+        let from =
+            |station| WaveFeedback::WaveStarted.to_body(&station, Timestamp::now())["from"].take();
 
         assert_eq!(from(StationId::my_wave()), "desktop-home-rotor-wave");
         assert_eq!(from(StationId::genre("rock")), "desktop-radio-genre-rock");
@@ -187,9 +186,7 @@ mod tests {
 
     #[test]
     fn a_session_body_wraps_the_event_and_names_the_batch() {
-        let now = DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z")
-            .unwrap()
-            .with_timezone(&Utc);
+        let now = "2026-01-01T00:00:00Z".parse::<Timestamp>().unwrap();
         let started = WaveFeedback::TrackStarted {
             track_id: "42".into(),
             batch_id: "b".into(),

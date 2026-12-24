@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use chrono::Utc;
+use jiff::Timestamp;
 use serde_json::Value;
 
 use crate::error::Error;
@@ -77,7 +77,7 @@ impl State {
     /// clocks of this machine and the device agree.
     #[must_use]
     pub fn position(&self) -> Duration {
-        Duration::from_millis(self.progress.at(Utc::now().timestamp_millis()))
+        Duration::from_millis(self.progress.at(Timestamp::now().as_millisecond()))
     }
 }
 

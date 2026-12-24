@@ -3,7 +3,7 @@
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher as _, Hasher as _};
 
-use chrono::Utc;
+use jiff::Timestamp;
 use serde_json::{Value, json};
 
 use super::state::Frame;
@@ -39,14 +39,14 @@ fn version(device_id: &str) -> Value {
     json!({
         "device_id": device_id,
         "version": (random() % 1_000_000_000_000_000_000).to_string(),
-        "timestamp_ms": Utc::now().timestamp_millis().to_string(),
+        "timestamp_ms": Timestamp::now().as_millisecond().to_string(),
     })
 }
 
 fn request(kind: &str, parameters: Value) -> String {
     let mut body = json!({
         "rid": request_id(),
-        "player_action_timestamp_ms": Utc::now().timestamp_millis().to_string(),
+        "player_action_timestamp_ms": Timestamp::now().as_millisecond().to_string(),
         "activity_interception_type": "DO_NOT_INTERCEPT_BY_DEFAULT",
     });
     body[kind] = parameters;
@@ -108,7 +108,7 @@ pub(super) fn set_playback(device_id: &str, frame: &Frame, playback: Playback) -
     // The service drops a connection that states a place past the track's end, so with
     // no known end the place has to be 0.
     let place = progress
-        .at(Utc::now().timestamp_millis())
+        .at(Timestamp::now().as_millisecond())
         .min(progress.duration_millis());
 
     let mut status = object(&frame.player_state()["status"]);

@@ -2,7 +2,7 @@
 
 use std::cmp::Reverse;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Deserialize;
 
 use crate::tracklist::PlaylistId;
@@ -23,7 +23,7 @@ pub struct LikesSnapshot {
     /// metadata.
     pub playlist_ids: Vec<PlaylistId>,
     /// When the account last liked a track, or `None` when it never has.
-    pub last_track_liked_at: Option<DateTime<Utc>>,
+    pub last_track_liked_at: Option<Timestamp>,
 }
 
 impl LikesSnapshot {
@@ -93,14 +93,14 @@ fn liked_items<T>(section: Option<Section<T>>) -> Vec<T> {
 #[serde(rename_all = "camelCase")]
 struct LikedArtist {
     artist_id: u64,
-    timestamp: DateTime<Utc>,
+    timestamp: Timestamp,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct LikedAlbum {
     album_id: u64,
-    timestamp: DateTime<Utc>,
+    timestamp: Timestamp,
 }
 
 #[derive(Debug, Deserialize)]
@@ -113,12 +113,12 @@ struct LikedPlaylist {
 struct LikedPlaylistData {
     uid: u64,
     kind: u64,
-    timestamp: DateTime<Utc>,
+    timestamp: Timestamp,
 }
 
 #[derive(Debug, Deserialize)]
 struct LikedTrack {
-    timestamp: DateTime<Utc>,
+    timestamp: Timestamp,
 }
 
 /// An artist as a track or an album credits them.
@@ -265,7 +265,7 @@ mod tests {
     /// From another user's `users/{uid}/playlists?kinds=`.
     const LIVE_LIKED_PLAYLISTS: &str = include_str!("../fixtures/liked_playlists.json");
 
-    fn at(timestamp: &str) -> DateTime<Utc> {
+    fn at(timestamp: &str) -> Timestamp {
         timestamp.parse().expect("a fixed timestamp parses")
     }
 

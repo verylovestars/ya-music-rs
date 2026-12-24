@@ -1,5 +1,6 @@
 //! "Моя волна", other stations, and radio sessions.
 
+use jiff::Timestamp;
 use reqwest::RequestBuilder;
 use serde_json::json;
 
@@ -78,7 +79,7 @@ impl Client {
         let request = self
             .endpoints
             .station_feedback(id, feedback.batch_id())
-            .json(&feedback.to_body(id, chrono::Utc::now()));
+            .json(&feedback.to_body(id, Timestamp::now()));
 
         self.report(request).await
     }
@@ -151,7 +152,7 @@ impl Client {
         let request = self
             .endpoints
             .radio_session_feedback(session_id)
-            .json(&feedback.to_session_body(chrono::Utc::now()));
+            .json(&feedback.to_session_body(Timestamp::now()));
 
         self.report(request).await
     }

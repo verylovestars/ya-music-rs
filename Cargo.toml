@@ -64,7 +64,7 @@ sha2 = "0.11"
 aes = "0.9"
 ctr = "0.10"
 
-chrono = { version = "0.4", features = ["serde"] }
+jiff = { version = "1.1", default-features = false, features = ["std", "serde"] }
 tokio = { version = "1.48.0", features = ["rt", "sync"] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0"
