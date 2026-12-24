@@ -37,7 +37,6 @@ pub(crate) const LOSSLESS_CODECS: &[&str] = &["flac", "flac-mp4", "mp3", "aac-mp
 const FILE_INFO_KEY: &str = "p93jhgh689SBReK6ghtw62";
 const DIRECT_LINK_SALT: &str = "XGRlBW9FXlekgbPrRHuSiA";
 
-/// How long to wait for a connection.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// How long a response may stall. There is no limit on the whole request, because a
@@ -53,7 +52,6 @@ const ESCAPED: AsciiSet = NON_ALPHANUMERIC
     .remove(b'~')
     .remove(b':');
 
-/// What an account can think of a track or an artist.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Reaction {
     Like,
@@ -61,7 +59,6 @@ pub(crate) enum Reaction {
 }
 
 impl Reaction {
-    /// The path segment of the lists that hold the items.
     const fn path_segment(self) -> &'static str {
         match self {
             Self::Like => "likes",
@@ -70,14 +67,12 @@ impl Reaction {
     }
 }
 
-/// Whether a request adds an item to a collection or removes it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Toggle {
     Add,
     Remove,
 }
 
-/// What can be liked besides a track.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum LikeTarget {
     Album(u64),
@@ -151,7 +146,6 @@ impl Endpoints {
         ))
     }
 
-    /// Set a reaction to a track, or take it back.
     pub(crate) fn set_track_reaction(
         &self,
         account_uid: u64,
@@ -176,7 +170,6 @@ impl Endpoints {
         self.get(&format!("users/{account_uid}/dislikes/artists"))
     }
 
-    /// Set a reaction to an artist, or take it back.
     pub(crate) fn set_artist_reaction(
         &self,
         account_uid: u64,
@@ -196,7 +189,6 @@ impl Endpoints {
         .form(&[("artist-ids", artist_id)])
     }
 
-    /// Like or unlike an album or a playlist.
     pub(crate) fn set_liked(
         &self,
         account_uid: u64,
@@ -259,7 +251,6 @@ impl Endpoints {
             .form(&[("title", title), ("visibility", "public")])
     }
 
-    /// One block of the landing feed.
     pub(crate) fn landing(&self, block: &str) -> RequestBuilder {
         self.get(&format!("landing3?blocks={block}"))
     }
@@ -499,7 +490,6 @@ fn unix_now() -> u64 {
         .as_secs()
 }
 
-/// HMAC-SHA256 of `data` with the request-signing key.
 fn sign(data: &str) -> impl AsRef<[u8]> {
     let mut mac = Hmac::<Sha256>::new_from_slice(FILE_INFO_KEY.as_bytes())
         // ohmyrust:allow PROD_UNWRAP reason="HMAC-SHA256 accepts keys of any length, new_from_slice cannot fail"

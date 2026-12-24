@@ -180,7 +180,6 @@ pub(crate) struct WireWizardLikes {
     progress: Option<WireWizardProgress>,
 }
 
-/// An id that is sent as a string or as a number.
 #[derive(Debug, Deserialize)]
 struct WireArtistId(#[serde(deserialize_with = "id_as_number")] Option<u64>);
 

@@ -50,7 +50,6 @@ impl Config {
     }
 }
 
-/// Redacts the secret.
 impl fmt::Debug for Config {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Config")
@@ -72,9 +71,11 @@ pub(crate) fn load_dotenv() -> Result<(), Error> {
     }
 }
 
-/// Without the `dotenv` feature there is nothing to load.
 #[cfg(not(feature = "dotenv"))]
-#[allow(clippy::unnecessary_wraps)]
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "the signature matches the `dotenv` version"
+)]
 pub(crate) const fn load_dotenv() -> Result<(), Error> {
     Ok(())
 }

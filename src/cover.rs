@@ -21,7 +21,6 @@ pub enum CoverSize {
 }
 
 impl CoverSize {
-    /// The size as the service writes it.
     const fn as_str(self) -> &'static str {
         match self {
             Self::Small => "100x100",

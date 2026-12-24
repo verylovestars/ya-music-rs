@@ -98,7 +98,6 @@ impl Client {
         matches!(self.auth, Auth::Account { .. })
     }
 
-    /// Fail when this client carries no token.
     const fn require_token(&self) -> Result<(), Error> {
         if self.is_authenticated() {
             Ok(())
@@ -107,7 +106,6 @@ impl Client {
         }
     }
 
-    /// The account id, which [`Client::account`] has to have read.
     fn account_uid(&self) -> Result<u64, Error> {
         match &self.auth {
             Auth::Anonymous => Err(Error::AccountRequired),
@@ -124,7 +122,6 @@ impl Client {
         run_on_runtime(fetch(request, subject)).await?
     }
 
-    /// Send a request whose result says nothing beyond success.
     async fn submit(&self, request: RequestBuilder, subject: &'static str) -> Result<(), Error> {
         self.fetch::<IgnoredAny>(request, subject).await?;
 
@@ -463,7 +460,6 @@ impl fmt::Debug for ClientBuilder {
     }
 }
 
-/// What several requests found, and the first error among them.
 struct PartialResults<T> {
     found: Vec<T>,
     first_error: Option<Error>,

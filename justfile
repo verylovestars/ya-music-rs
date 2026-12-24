@@ -1,5 +1,3 @@
-# Canonical task entrypoint for AI coding agents
-
 default:
   @just --list
 

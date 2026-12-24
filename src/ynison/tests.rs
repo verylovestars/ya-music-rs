@@ -182,7 +182,6 @@ async fn a_lost_connection_is_restored() {
     let (remote, ()) = tokio::join!(Remote::connect_with(connector), async {
         let (mut socket, _) = server.accept_remote().await;
         send(&mut socket, &sample_state()).await;
-        // Dropping the socket cuts the connection.
     });
     let mut remote = remote.expect("connected");
 

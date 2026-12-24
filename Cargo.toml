@@ -30,7 +30,7 @@ default = ["bundled-runtime"]
 # Run requests on a small tokio runtime owned by this crate, so the futures can
 # be awaited on any executor. Without it, callers must be inside tokio.
 bundled-runtime = ["tokio/rt-multi-thread"]
-# `TokenStore`: keep the access token in the OS keychain.
+# `TokenStore`: keep the tokens in the OS keychain.
 keyring = ["dep:keyring"]
 # `Config::from_env` also loads a `.env` file.
 dotenv = ["dep:dotenvy"]

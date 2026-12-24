@@ -1,5 +1,4 @@
-//! Lyrics, similar tracks, artist pages, suggestions and playlist editing against the
-//! real service.
+//! The catalog, radio, playlist editing and the artist wizard against the real service.
 //!
 //! Ignored by default: needs the network, and some tests a token in `YM_TOKEN`. Run
 //! with `cargo test --test live_catalog -- --ignored --nocapture`.
@@ -119,7 +118,6 @@ async fn lossless_resolves_a_stream() {
     }
 }
 
-/// Creates a playlist, edits it, and deletes it.
 #[tokio::test]
 #[ignore = "needs the network and a token in YM_TOKEN; writes to the account"]
 async fn a_playlist_can_be_edited_and_deleted() {

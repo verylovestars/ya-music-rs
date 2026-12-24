@@ -17,7 +17,6 @@ pub(crate) struct Envelope<T> {
     error: Option<ServiceError>,
 }
 
-/// The error half of an [`Envelope`].
 #[derive(Debug, Deserialize)]
 struct ServiceError {
     name: String,
@@ -66,7 +65,6 @@ pub(crate) struct LandingEntity<T> {
 }
 
 impl<T> Landing<T> {
-    /// The entities of every block, in order.
     pub(crate) fn entities(&self) -> impl Iterator<Item = &LandingEntity<T>> {
         self.blocks.iter().flat_map(|block| &block.entities)
     }
@@ -89,7 +87,6 @@ pub(crate) fn join_artist_names(artists: &[WireArtist]) -> Option<String> {
     (!names.is_empty()).then(|| names.join(", "))
 }
 
-/// Each artist with a readable name, in order.
 pub(crate) fn artist_refs(artists: &[WireArtist]) -> Vec<ArtistRef> {
     artists
         .iter()
@@ -103,7 +100,6 @@ pub(crate) fn artist_refs(artists: &[WireArtist]) -> Vec<ArtistRef> {
         .collect()
 }
 
-/// A playlist's owner.
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct WireOwner {
@@ -132,7 +128,6 @@ pub(crate) struct WireCover {
 }
 
 impl WireCover {
-    /// The first path that is not blank.
     pub(crate) fn first_uri(&self) -> Option<String> {
         self.uri
             .iter()

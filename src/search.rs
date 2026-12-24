@@ -19,7 +19,6 @@ pub enum SearchScope {
 }
 
 impl SearchScope {
-    /// The value of the service's `type` parameter.
     pub(crate) const fn type_param(self) -> &'static str {
         match self {
             Self::All => "all",

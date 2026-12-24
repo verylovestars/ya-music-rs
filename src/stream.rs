@@ -9,7 +9,8 @@ use crate::error::Error;
 pub struct StreamSource {
     /// A direct, signed URL. It expires soon, so do not cache it.
     pub url: String,
-    /// The codec, as the service names it: `"mp3"`, `"aac"` or `"aac-mp4"`.
+    /// The codec, as the service names it, such as `"mp3"`, `"aac-mp4"`, `"flac"` or
+    /// `"flac-mp4"`.
     pub codec: String,
     /// The bitrate in kilobits per second. The service can state 0 for FLAC, which
     /// means unknown.
@@ -48,22 +49,18 @@ fn file_extension(codec: &str) -> Option<&'static str> {
     }
 }
 
-/// Whether this crate may pick a stream in this codec.
 fn is_decodable(codec: &str) -> bool {
     file_extension(codec).is_some()
 }
 
-/// How a file is delivered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Transport {
-    /// As it is.
     Raw,
     /// Encrypted, with the key in the answer.
     Encrypted,
 }
 
 impl Transport {
-    /// The service's name for the transport.
     pub(crate) const fn param(self) -> &'static str {
         match self {
             Self::Raw => "raw",
@@ -108,7 +105,6 @@ impl StreamQuality {
         }
     }
 
-    /// The codecs to ask the service for.
     pub(crate) const fn codecs(self) -> &'static [&'static str] {
         match self {
             Self::Standard | Self::High => crate::endpoints::CODECS,

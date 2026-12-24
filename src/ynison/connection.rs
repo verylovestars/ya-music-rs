@@ -137,7 +137,6 @@ fn plain_host(host: &str) -> Option<&str> {
     (!host.is_empty() && host.chars().all(allowed)).then_some(host)
 }
 
-/// Opens connections.
 #[derive(Debug)]
 pub(super) struct Connector {
     http: reqwest::Client,
@@ -181,7 +180,6 @@ impl Connector {
         })
     }
 
-    /// Connect to a server on this machine instead.
     #[cfg(test)]
     pub(super) fn with_local_server(mut self, host: String) -> Self {
         self.scheme = "http";
@@ -275,7 +273,6 @@ impl Connector {
             .map_err(|_| Failure::Lost("the redirect service did not answer".to_owned()))?
     }
 
-    /// Open a connection and join the session.
     async fn join(&self) -> Result<(Socket, Redirect), Failure> {
         let redirect = self.redirect().await?;
         let mut socket = self
@@ -289,7 +286,6 @@ impl Connector {
     }
 }
 
-/// Decode a message, or the error it reports.
 fn read(text: &str) -> Result<Value, Failure> {
     let message: Value = serde_json::from_str(text)
         .map_err(|error| Failure::Lost(format!("an unreadable message: {error}")))?;
@@ -385,7 +381,7 @@ pub(super) async fn run(
 
 /// Tell the caller that a request was based on a connection that is gone.
 fn refuse(request: Outgoing) {
-    // The caller may have stopped waiting.
+    // ohmyrust:allow SILENT_ERROR_DROP reason="the send fails only when the caller stopped waiting"
     let _ = request.sent.send(Err(super::stopped()));
 }
 
@@ -445,7 +441,7 @@ async fn send(socket: &mut Socket, request: Outgoing) -> ControlFlow<()> {
     } else {
         ControlFlow::Break(())
     };
-    // The caller may have stopped waiting.
+    // ohmyrust:allow SILENT_ERROR_DROP reason="the send fails only when the caller stopped waiting"
     let _ = request.sent.send(result.map_err(|_| super::stopped()));
 
     flow

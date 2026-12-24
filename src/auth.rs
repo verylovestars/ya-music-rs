@@ -214,7 +214,6 @@ where
 /// Why the OAuth server refused a request.
 #[derive(Debug)]
 enum OAuthError {
-    /// The error name from the body.
     Named(String),
     /// The body had no readable error.
     Status(reqwest::StatusCode),

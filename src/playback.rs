@@ -84,7 +84,6 @@ impl PlaybackAccess {
     }
 }
 
-/// How much of a track the stream endpoint offered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum StreamExtent {
     Full,

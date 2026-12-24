@@ -99,7 +99,6 @@ impl WaveFeedback {
         }
     }
 
-    /// The JSON body to send for a station, with `now` as its timestamp.
     pub(crate) fn to_body(&self, station: &StationId, now: DateTime<Utc>) -> Value {
         let mut body = self.to_event(now);
         if matches!(self, Self::WaveStarted) {

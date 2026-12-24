@@ -17,7 +17,6 @@ pub enum LyricsFormat {
 }
 
 impl LyricsFormat {
-    /// The service's name for the format.
     pub(crate) const fn param(self) -> &'static str {
         match self {
             Self::Text => "TEXT",

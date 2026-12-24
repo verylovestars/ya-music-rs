@@ -30,9 +30,7 @@ struct GeneratedPlaylistData {
     title: Option<String>,
     description: Option<String>,
     cover: Option<WireCover>,
-    /// The owner's account id.
     uid: Option<u64>,
-    /// The playlist's number within that owner's account.
     kind: Option<u64>,
 }
 

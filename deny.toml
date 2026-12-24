@@ -1,6 +1,3 @@
-# Starter cargo-deny configuration for AI-assisted Rust projects
-# Run: cargo deny check
-
 [advisories]
 version = 2
 yanked = "warn"

@@ -160,7 +160,6 @@ pub(crate) struct PlaylistEntry {
 }
 
 impl PlaylistEntry {
-    /// How an edit spells the entry.
     pub(crate) fn to_json(&self) -> serde_json::Value {
         match self.album_id {
             Some(album_id) => {

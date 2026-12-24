@@ -7,18 +7,13 @@ change without notice.
 
 - Device sign-in (OAuth): the user confirms a code on the Yandex page. Tokens can be
   refreshed.
-- Search by section and page, with correct escaping of the query.
-- Track lookup, single or batched.
-- Library: like and dislike tracks and artists, like albums and playlists, read
-  artists, albums and playlists, create and edit playlists.
-- Catalog: lyrics, similar tracks and artists, artist overview, track and album
-  pages, the chart, search suggestions.
+- Catalog: search, lyrics, similar tracks and artists, artist pages, the chart.
+- Library: likes and dislikes, playlist creation and editing.
 - Radio: My Wave, every other station, and radio sessions from any mix of seeds.
 - Personal playlists, play history, genres.
 - Artist wizard: pick favourite artists to tune the recommendations.
 - Ynison: see what plays on the account's devices, and control it (optional).
-- Playback: access level, signed stream URLs with quality selection, and
-  cover URLs and images.
+- Playback: access level, signed stream URLs up to lossless, and covers.
 - Tolerant response models: one odd entry does not fail the whole answer.
 
 ## Install
@@ -92,8 +87,9 @@ if let Some(key) = &stream.key {
 `Client::builder()` sets a token and a `Proxy`. `DeviceFlow::refresh` renews an
 expired token.
 
-With the `ynison` feature, `ynison::Remote` has `state`, `changed`, `pause`,
-`resume`, `next_track`, `previous_track`, `set_volume` and `set_device_volume`.
+With the `ynison` feature, `ynison::Remote::connect` joins the account's devices as a
+remote control. It has `state`, `changed`, `pause`, `resume`, `next_track`,
+`previous_track`, `set_volume` and `set_device_volume`.
 
 Free functions: `cover_url`, `fetch_cover`, `liked_tracks_url`. Full docs are
 on [docs.rs](https://docs.rs/ya-music).
@@ -111,24 +107,20 @@ on [docs.rs](https://docs.rs/ya-music).
 
 `cargo test` needs no network. It also compiles the usage example above.
 
-`scripts/live-test.sh` asks for a token and runs the live tests in `tests/`. Name
-test files to run only those: `scripts/live-test.sh live_catalog`.
-
-The `#[ignore]`d tests need the network, and most of them a real account whose
-token is read from `YM_TOKEN`. Run them with `cargo test -- --ignored --nocapture`,
-or add `--features dotenv` before the first `--` to read `YM_TOKEN` from `.env`:
+The live tests are `#[ignore]`d, because they need the network and most of them a real
+account. `scripts/live-test.sh` asks for a token and runs them. Name test files to run
+only those: `scripts/live-test.sh live_catalog`.
 
 - `tests/live_stream.rs`: resolves stream URLs against the real service, and decrypts
   the start of a lossless file.
 - `tests/live_likes.rs`: likes and unlikes a track, an album and an artist, then
   restores the library.
-- `tests/live_catalog.rs`: similar tracks, suggestions, artists, stations and the
-  chart (anonymous), lyrics, lossless, a radio session and the artist wizard's grid,
-  and a playlist that it creates, edits and deletes.
-- `tests/live_ynison.rs`: reads the Ynison session and controls nothing. Needs
-  `--features ynison`.
-- the probes in `src/client/probes.rs`: read-only, print the shape of live
-  responses (not their content).
+- `tests/live_catalog.rs`: the catalog, stations, a radio session and the artist
+  wizard, in which it picks nothing. Creates, edits and deletes a playlist.
+- `tests/live_ynison.rs`: reads the Ynison session and controls nothing.
+
+The probes in `src/client/probes.rs` print what the service answers, and change nothing.
+Run them with `YM_TOKEN` set: `cargo test probe_ -- --ignored --nocapture`.
 
 ## License
 

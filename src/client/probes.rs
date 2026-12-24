@@ -191,7 +191,8 @@ async fn probe_what_the_landing_feed_names_as_a_cover() {
     }
 }
 
-/// Prints the size of what the collection endpoints answer. Writes the bodies to `fixtures/probe_*.json`, which Git ignores.
+/// Prints the size of what the collection endpoints answer. Writes the bodies to
+/// `fixtures/probe_*.json`, which Git ignores.
 ///
 /// `cargo test probe_what_the_collection_endpoints_answer -- --ignored --nocapture`
 #[tokio::test]
