@@ -419,6 +419,36 @@ mod tests {
     }
 
     #[test]
+    fn the_answer_to_a_pick_is_read() {
+        let read = |body| {
+            serde_json::from_str::<WireWizardLikes>(body)
+                .expect("readable")
+                .into_likes()
+        };
+
+        assert_eq!(
+            read(
+                r#"{"likedArtists":["12345",67890],
+                "progress":{"type":"ARTISTS","countOfLikedArtists":2,"wizardFinished":true}}"#
+            ),
+            WizardLikes {
+                artist_ids: vec![12345, 67890],
+                progress: Some(WizardProgress {
+                    kind: Some("ARTISTS".to_owned()),
+                    liked_count: Some(2),
+                    finished: true,
+                    ..WizardProgress::default()
+                }),
+            }
+        );
+        assert_eq!(
+            read(r#"{"likedArtists":[]}"#),
+            WizardLikes::default(),
+            "taking back the last pick leaves nothing"
+        );
+    }
+
+    #[test]
     fn an_empty_answer_is_an_empty_grid() {
         let grid: WireWizardArtists = serde_json::from_str("{}").expect("readable");
 
