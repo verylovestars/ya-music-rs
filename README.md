@@ -73,6 +73,20 @@ This crate does not include an OAuth client pair. See `.env.example`:
 | Stations | `stations`, `station`, `station_batch`, `send_station_feedback`, `set_station_settings` |
 | Radio sessions | `start_radio`, `radio_batch`, `send_radio_feedback` |
 
+Lossless files usually come encrypted. `StreamSource::key` then holds the key, and
+its `decryptor` turns the download into audio, from any byte offset:
+
+```rust,no_run
+# fn example(stream: &ya_music::StreamSource, offset: u64, chunks: &mut [Vec<u8>]) {
+if let Some(key) = &stream.key {
+    let mut decryptor = key.decryptor(offset);
+    for chunk in chunks {
+        decryptor.decrypt(chunk);
+    }
+}
+# }
+```
+
 `Client::builder()` sets a token and a `Proxy`. `DeviceFlow::refresh` renews an
 expired token.
 
@@ -102,7 +116,8 @@ The `#[ignore]`d tests need the network, and most of them a real account whose
 token is read from `YM_TOKEN`. Run them with `cargo test -- --ignored --nocapture`,
 or add `--features dotenv` before the first `--` to read `YM_TOKEN` from `.env`:
 
-- `tests/live_stream.rs`: resolves stream URLs against the real service.
+- `tests/live_stream.rs`: resolves stream URLs against the real service, and decrypts
+  the start of a lossless file.
 - `tests/live_likes.rs`: likes and unlikes a track, an album and an artist, then
   restores the library.
 - `tests/live_catalog.rs`: similar tracks, suggestions, artists, stations and the

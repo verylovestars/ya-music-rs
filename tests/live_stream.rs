@@ -3,7 +3,7 @@
 //! Ignored by default: needs the network, and most tests a token in `YM_TOKEN`. Run
 //! with `cargo test --test live_stream -- --ignored --nocapture`.
 
-use ya_music::{AccessToken, Client, StreamQuality};
+use ya_music::{AccessToken, Client, StreamQuality, StreamSource};
 
 /// "Clint Eastwood" by Gorillaz.
 const TRACK: &str = "20599729";
@@ -100,6 +100,61 @@ async fn the_signed_url_honours_a_ranged_request() {
         "the signed URL answered {} rather than 206, so ranged seeking is unavailable",
         response.status()
     );
+}
+
+/// Downloads the start of the file and a piece from its middle, and checks that they
+/// decrypt.
+#[tokio::test]
+#[ignore = "needs the network and a token in YM_TOKEN"]
+async fn a_lossless_file_decrypts_to_audio() {
+    let Some(client) = authenticated() else {
+        println!("skipped: YM_TOKEN is not set");
+        return;
+    };
+    let has_plus = client.account().await.expect("the account").has_plus;
+
+    let stream = client
+        .stream_source(TRACK, StreamQuality::Lossless)
+        .await
+        .expect("a stream resolves");
+    println!(
+        "plus={has_plus} codec={} encrypted={}",
+        stream.codec,
+        stream.key.is_some()
+    );
+    if has_plus {
+        assert!(stream.codec.starts_with("flac"), "got {}", stream.codec);
+    }
+
+    let whole = read_range(&stream, 0, 4095).await;
+    let looks_right = match stream.codec.as_str() {
+        "flac" => whole.starts_with(b"fLaC"),
+        "mp3" => whole.starts_with(b"ID3") || whole[0] == 0xff,
+        // Every MP4 file names its type here.
+        _ => whole[4..8] == *b"ftyp",
+    };
+    assert!(looks_right, "{} starts {:02x?}", stream.codec, &whole[..16]);
+
+    // A seek to the middle of a cipher block.
+    let piece = read_range(&stream, 1003, 2047).await;
+    assert_eq!(piece, whole[1003..=2047]);
+}
+
+async fn read_range(stream: &StreamSource, first: u64, last: u64) -> Vec<u8> {
+    let response = reqwest::Client::new()
+        .get(&stream.url)
+        .header("Range", format!("bytes={first}-{last}"))
+        .send()
+        .await
+        .expect("the signed URL is reachable");
+    assert_eq!(response.status().as_u16(), 206);
+
+    let mut data = response.bytes().await.expect("a body").to_vec();
+    if let Some(key) = &stream.key {
+        key.decryptor(first).decrypt(&mut data);
+    }
+
+    data
 }
 
 /// Records what the service does rather than asserting it.

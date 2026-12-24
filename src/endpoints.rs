@@ -14,6 +14,7 @@ use sha2::Sha256;
 
 use crate::error::Error;
 use crate::station::StationId;
+use crate::stream::Transport;
 use crate::token::AccessToken;
 use crate::tracklist::PlaylistId;
 use crate::wire::Envelope;
@@ -320,8 +321,15 @@ impl Endpoints {
     }
 
     /// Ask for a direct stream URL. `tier` is the service's name for a quality.
-    pub(crate) fn file_info(&self, id: &str, tier: &str, codecs: &[&str]) -> RequestBuilder {
-        self.http.get(file_info_url(id, tier, codecs, unix_now()))
+    pub(crate) fn file_info(
+        &self,
+        id: &str,
+        tier: &str,
+        codecs: &[&str],
+        transport: Transport,
+    ) -> RequestBuilder {
+        self.http
+            .get(file_info_url(id, tier, codecs, transport, unix_now()))
     }
 
     /// Where a track's lyrics are. Signed like `get-file-info`.
@@ -536,11 +544,16 @@ fn join(ids: &[u64]) -> String {
         .join(",")
 }
 
-fn file_info_url(id: &str, tier: &str, codecs: &[&str], timestamp: u64) -> Url {
-    const TRANSPORT: &str = "raw";
-
+fn file_info_url(
+    id: &str,
+    tier: &str,
+    codecs: &[&str],
+    transport: Transport,
+    timestamp: u64,
+) -> Url {
+    let transport = transport.param();
     let sign = STANDARD_NO_PAD.encode(sign(&format!(
-        "{timestamp}{id}{tier}{}{TRANSPORT}",
+        "{timestamp}{id}{tier}{}{transport}",
         codecs.concat()
     )));
 
@@ -551,7 +564,7 @@ fn file_info_url(id: &str, tier: &str, codecs: &[&str], timestamp: u64) -> Url {
             ("trackId", id),
             ("quality", tier),
             ("codecs", &codecs.join(",")),
-            ("transports", TRANSPORT),
+            ("transports", transport),
             ("sign", &sign),
         ],
     )
@@ -741,7 +754,14 @@ mod tests {
     #[test]
     fn the_file_info_request_is_signed() {
         assert_eq!(
-            file_info_url("99887766", "lossless", CODECS, 1_798_122_748).as_str(),
+            file_info_url(
+                "99887766",
+                "lossless",
+                CODECS,
+                Transport::Raw,
+                1_798_122_748
+            )
+            .as_str(),
             "https://api.music.yandex.net/get-file-info?ts=1798122748&trackId=99887766&quality=lossless&codecs=mp3%2Caac-mp4&transports=raw&sign=4BgyvHAXFXacsZDZLpJTmsarfl%2BngtCXglcEjE39Dao"
         );
     }

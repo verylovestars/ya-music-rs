@@ -112,7 +112,12 @@ async fn probe_what_the_service_offers() {
     let client = &client.endpoints;
 
     for tier in ["lq", "nq", "lossless"] {
-        let request = client.file_info("20599729", tier, crate::endpoints::CODECS);
+        let request = client.file_info(
+            "20599729",
+            tier,
+            crate::endpoints::CODECS,
+            crate::stream::Transport::Raw,
+        );
 
         match fetch::<FileInfoResult>(request, "the file info")
             .await
