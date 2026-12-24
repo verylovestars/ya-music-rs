@@ -200,8 +200,8 @@ impl Endpoints {
         }))
     }
 
-    pub(crate) fn artist(&self, id: u64) -> RequestBuilder {
-        self.get(&format!("artists/{id}"))
+    pub(crate) fn artists(&self, ids: &[u64]) -> RequestBuilder {
+        self.post("artists").form(&[("artist-ids", join(ids))])
     }
 
     pub(crate) fn albums(&self, ids: &[u64]) -> RequestBuilder {
@@ -603,6 +603,10 @@ mod tests {
         assert_eq!(
             sent(endpoints().albums(&[1, 2])),
             "POST albums album-ids=1%2C2"
+        );
+        assert_eq!(
+            sent(endpoints().artists(&[1, 2])),
+            "POST artists artist-ids=1%2C2"
         );
         assert_eq!(
             sent(endpoints().tracks(&["1".to_string(), "2".to_string()])),

@@ -5,14 +5,14 @@ use std::sync::{Arc, OnceLock};
 
 use reqwest::RequestBuilder;
 use serde::de::{DeserializeOwned, IgnoredAny};
-use tokio::task::JoinSet;
 
 use crate::account::{Account, AccountStatus};
 use crate::endpoints::{Endpoints, fetch};
 use crate::error::Error;
 use crate::genre::{Genre, WireGenre, flatten};
 use crate::library::{
-    Album, Artist, ArtistResult, CollectionResult, LikesSnapshot, Playlist, WireAlbum, WirePlaylist,
+    Album, Artist, CollectionResult, LikesSnapshot, Playlist, WireAlbum, WireArtistDetail,
+    WirePlaylist,
 };
 use crate::personal::{GeneratedPlaylist, PersonalPlaylist};
 use crate::playback::{Playback, PlaybackAccess, resolve_access, resolve_playback};
@@ -26,8 +26,17 @@ use crate::tracklist::{AlbumWithTracks, PlaylistId, PlaylistWithTracks, Tracklis
 use crate::wave::{StationTracks, WaveBatch, WaveFeedback};
 use crate::wire::Landing;
 
-/// How many artists are requested at the same time.
-const MAX_CONCURRENT_REQUESTS: usize = 8;
+/// The largest artist id the service accepts.
+const MAX_ARTIST_ID: u64 = i32::MAX as u64;
+
+/// The ids that can name an artist. The service rejects a whole batch for one id out
+/// of range, while an id that names nobody is harmless.
+fn possible_artist_ids(ids: &[u64]) -> Vec<u64> {
+    ids.iter()
+        .copied()
+        .filter(|id| (1..=MAX_ARTIST_ID).contains(id))
+        .collect()
+}
 
 /// Sort `found` into the requested order, dropping ids with no answer. The service
 /// promises neither an order nor an answer for every id.
@@ -250,46 +259,21 @@ impl Client {
 
     /// Metadata for a set of artists, in the requested order.
     ///
-    /// Sends one request per id, a few at a time, because the service has no batch
-    /// form. Artists that fail to load are left out. When none loads, this fails with
-    /// the first error.
+    /// Artists the service does not answer for are left out.
     pub async fn artists(&self, ids: &[u64]) -> Result<Vec<Artist>, Error> {
+        let ids = possible_artist_ids(ids);
         if ids.is_empty() {
             return Ok(Vec::new());
         }
 
-        let requested = ids.to_vec();
-        let endpoints = self.endpoints.clone();
+        let request = self.endpoints.artists(&ids);
+        let answered: Vec<WireArtistDetail> = self.fetch(request, "the artists").await?;
+        let found = answered
+            .iter()
+            .filter_map(Artist::from_wire)
+            .map(|artist| (artist.id, artist));
 
-        run_on_runtime(async move {
-            let mut waiting = requested
-                .iter()
-                .map(|id| fetch::<ArtistResult>(endpoints.artist(*id), "the artist"));
-            let mut running = JoinSet::new();
-            for request in waiting.by_ref().take(MAX_CONCURRENT_REQUESTS) {
-                running.spawn(request);
-            }
-
-            let mut found = PartialResults::default();
-            while let Some(finished) = running.join_next().await {
-                if let Some(request) = waiting.next() {
-                    running.spawn(request);
-                }
-
-                found.add(
-                    finished
-                        .unwrap_or_else(|error| Err(Error::Runtime(error.into())))
-                        .map(|answer| Artist::from_wire(&answer.artist)),
-                );
-            }
-
-            let found = found.into_result()?;
-            Ok(in_requested_order(
-                requested.iter().copied(),
-                found.into_iter().map(|artist| (artist.id, artist)),
-            ))
-        })
-        .await?
+        Ok(in_requested_order(ids.iter().copied(), found))
     }
 
     /// Metadata for a batch of albums, in the requested order.
@@ -771,6 +755,11 @@ mod tests {
             ["10", "20", "40"],
             "the batch was not re-sorted into the requested order"
         );
+    }
+
+    #[test]
+    fn an_id_that_would_reject_the_batch_is_not_sent() {
+        assert_eq!(possible_artist_ids(&[0, 3, 2_147_483_648, 1]), [3, 1]);
     }
 
     #[test]

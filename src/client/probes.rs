@@ -260,7 +260,7 @@ async fn probe_what_the_collection_endpoints_answer() {
     }
 
     if let Some(id) = artist_id {
-        capture(client.artist(id), "artist", dir).await;
+        capture(client.get(&format!("artists/{id}")), "artist", dir).await;
     } else {
         println!("artist: skipped, the sync named no liked artist");
     }

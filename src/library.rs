@@ -130,13 +130,9 @@ pub struct Artist {
     pub cover_uri: Option<String>,
 }
 
-/// An `artists/{id}` response.
-#[derive(Debug, Deserialize)]
-pub(crate) struct ArtistResult {
-    pub(crate) artist: WireArtistDetail,
-}
-
-#[derive(Debug, Deserialize)]
+/// An artist as `artists` and most other answers send it.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
 pub(crate) struct WireArtistDetail {
     #[serde(default, deserialize_with = "id_as_number")]
     id: Option<u64>,
@@ -389,13 +385,23 @@ mod tests {
     }
 
     #[test]
+    fn an_artist_the_service_does_not_know_is_left_out() {
+        let body = r#"[{"id":"99999999","error":"not-found"},{"id":3,"name":"Каста"}]"#;
+        let answered: Vec<WireArtistDetail> = serde_json::from_str(body).expect("decodes");
+
+        let found: Vec<_> = answered.iter().filter_map(Artist::from_wire).collect();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].id, 3);
+    }
+
+    #[test]
     fn the_captured_artist_is_readable() {
         let mut body: serde_json::Value =
             serde_json::from_str(LIVE_ARTIST).expect("the fixture is JSON");
-        let info: ArtistResult =
-            serde_json::from_value(body["result"].take()).expect("the captured answer is readable");
+        let artist: WireArtistDetail = serde_json::from_value(body["result"]["artist"].take())
+            .expect("the captured answer is readable");
 
-        let summary = Artist::from_wire(&info.artist).expect("a readable artist");
+        let summary = Artist::from_wire(&artist).expect("a readable artist");
 
         assert_eq!(summary.id, 5_466_847);
         assert_eq!(summary.name, "NBSPLV");

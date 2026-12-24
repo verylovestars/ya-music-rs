@@ -45,9 +45,23 @@ async fn similar_tracks_and_suggestions_need_no_token() {
 
 #[tokio::test]
 #[ignore = "needs the network"]
+async fn artists_come_in_one_batch_in_the_requested_order() {
+    let client = Client::anonymous().expect("client");
+
+    // The first id is out of range and the second names nobody.
+    let artists = client
+        .artists(&[u64::MAX, 99_999_999, 36791, 41126])
+        .await
+        .expect("artists");
+    let ids: Vec<u64> = artists.iter().map(|artist| artist.id).collect();
+    assert_eq!(ids, [36791, 41126]);
+}
+
+#[tokio::test]
+#[ignore = "needs the network"]
 async fn an_artist_has_pages_of_tracks_and_albums() {
     let client = Client::anonymous().expect("client");
-    // Gorillaz.
+    // Kasta.
     let artist = 41126;
 
     let tracks = client.artist_tracks(artist, 0).await.expect("tracks");
