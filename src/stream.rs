@@ -10,7 +10,8 @@ pub struct StreamSource {
     pub url: String,
     /// The codec, as the service names it: `"mp3"`, `"aac"` or `"aac-mp4"`.
     pub codec: String,
-    /// The bitrate in kilobits per second.
+    /// The bitrate in kilobits per second. The service can state 0 for FLAC, which
+    /// means unknown.
     pub bitrate_kbps: u32,
     /// The stream's length in bytes, when the service stated one.
     pub byte_len: Option<u64>,
