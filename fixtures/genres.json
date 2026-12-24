@@ -1,0 +1,161 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": [
+    {
+      "id": "all",
+      "weight": 0,
+      "composerTop": false,
+      "title": "Все жанры",
+      "titles": {
+        "ru": {
+          "title": "Все жанры"
+        },
+        "en": {
+          "title": "All genres"
+        }
+      },
+      "images": {
+        "208x208": "avatars.yandex.net/get-music-misc/REDACTED/%%",
+        "300x300": "avatars.yandex.net/get-music-misc/REDACTED/%%"
+      },
+      "showInMenu": true,
+      "showInRegions": [
+        225
+      ],
+      "urlPart": "all"
+    },
+    {
+      "id": "rap",
+      "weight": 10,
+      "composerTop": false,
+      "title": "Рэп и хип-хоп",
+      "titles": {
+        "ru": {
+          "title": "Рэп и хип-хоп"
+        },
+        "en": {
+          "title": "Rap & hip-hop"
+        }
+      },
+      "images": {
+        "208x208": "avatars.yandex.net/get-music-misc/REDACTED/%%"
+      },
+      "showInMenu": true,
+      "radioIcon": {
+        "backgroundColor": "#e4b1ff",
+        "imageUrl": "avatars.yandex.net/get-music-misc/REDACTED/%%"
+      },
+      "subGenres": [
+        {
+          "id": "rusrap",
+          "weight": 11,
+          "composerTop": false,
+          "title": "Русский рэп",
+          "titles": {
+            "ru": {
+              "title": "Русский рэп"
+            },
+            "en": {
+              "title": "Russian rap"
+            }
+          },
+          "images": {
+            "208x208": "avatars.yandex.net/get-music-misc/REDACTED/%%"
+          },
+          "showInMenu": false,
+          "urlPart": "rusrap"
+        },
+        {
+          "id": "foreignrap",
+          "weight": 12,
+          "composerTop": false,
+          "title": "Зарубежный рэп",
+          "titles": {
+            "ru": {
+              "title": "Зарубежный рэп"
+            }
+          },
+          "images": {},
+          "showInMenu": false,
+          "urlPart": "foreignrap",
+          "subGenres": [
+            {
+              "id": "trap",
+              "weight": 13,
+              "composerTop": false,
+              "title": "Трэп",
+              "titles": {
+                "ru": {
+                  "title": "Трэп"
+                }
+              },
+              "images": {},
+              "showInMenu": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electronics",
+      "weight": 20,
+      "composerTop": false,
+      "title": "Электроника",
+      "titles": {
+        "ru": {
+          "title": "Электроника"
+        },
+        "en": {
+          "title": "Electronic"
+        }
+      },
+      "images": {
+        "208x208": "avatars.yandex.net/get-music-misc/REDACTED/%%"
+      },
+      "showInMenu": true,
+      "radioIcon": {
+        "imageUrl": "avatars.yandex.net/get-music-misc/REDACTED/%%"
+      },
+      "urlPart": "electronic"
+    },
+    {
+      "id": "untitled",
+      "weight": 30,
+      "composerTop": false,
+      "titles": {},
+      "images": {},
+      "showInMenu": false
+    },
+    {
+      "weight": 40,
+      "composerTop": false,
+      "title": "Без идентификатора",
+      "titles": {
+        "ru": {
+          "title": "Без идентификатора"
+        }
+      },
+      "images": {},
+      "showInMenu": false
+    },
+    {
+      "id": "pop",
+      "weight": 50,
+      "composerTop": false,
+      "title": "Поп",
+      "titles": {
+        "ru": {
+          "title": "Поп"
+        },
+        "en": {
+          "title": "Pop"
+        }
+      },
+      "images": {
+        "208x208": "avatars.yandex.net/get-music-misc/REDACTED/%%"
+      },
+      "showInMenu": true,
+      "urlPart": "pop"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": [
+    {
+      "id": 26779243,
+      "title": "Murmansk-60",
+      "metaType": "music",
+      "year": 2018,
+      "releaseDate": "2018-10-26T00:00:00+03:00",
+      "coverUri": "avatars.yandex.net/get-music-content/9838169/b8f74706.a.26779243-1/%%",
+      "cover": {
+        "uri": "avatars.yandex.net/get-music-content/9838169/b8f74706.a.26779243-1/%%"
+      },
+      "ogImage": "avatars.yandex.net/get-music-content/9838169/b8f74706.a.26779243-1/%%",
+      "genre": "dance",
+      "trackCount": 7,
+      "likesCount": 1786,
+      "recent": false,
+      "veryImportant": false,
+      "artists": [
+        {
+          "id": 3431778,
+          "name": "АЛ-90",
+          "various": false,
+          "composer": false,
+          "available": true,
+          "cover": {
+            "type": "from-album-cover",
+            "uri": "avatars.yandex.net/get-music-content/49876/b42bb85d.a.3179593-1/%%",
+            "prefix": "b42bb85d.a.3179593-1"
+          },
+          "genres": [],
+          "disclaimers": []
+        }
+      ],
+      "labels": [
+        {
+          "id": 1303938,
+          "name": "Resonance Moscow"
+        }
+      ],
+      "available": true,
+      "availableForPremiumUsers": true,
+      "availableForOptions": [
+        "bookmate"
+      ],
+      "availableForMobile": true,
+      "availablePartially": false,
+      "bests": [
+        43873950,
+        43873947
+      ],
+      "disclaimers": [],
+      "hasTrailer": false
+    },
+    {
+      "id": 18960645,
+      "title": "Demos",
+      "metaType": "music",
+      "year": 2014,
+      "releaseDate": "2014-05-14T00:00:00+04:00",
+      "coverUri": "avatars.yandex.net/get-music-content/16154377/ae796f9c.a.18960645-2/%%",
+      "cover": {
+        "uri": "avatars.yandex.net/get-music-content/16154377/ae796f9c.a.18960645-2/%%"
+      },
+      "ogImage": "avatars.yandex.net/get-music-content/16154377/ae796f9c.a.18960645-2/%%",
+      "genre": "alternative",
+      "trackCount": 4,
+      "likesCount": 513,
+      "recent": false,
+      "veryImportant": false,
+      "artists": [
+        {
+          "id": 6592488,
+          "name": "Död Mark",
+          "various": false,
+          "composer": false,
+          "available": true,
+          "cover": {
+            "type": "from-album-cover",
+            "uri": "avatars.yandex.net/get-music-content/16154377/ae796f9c.a.18960645-2/%%",
+            "prefix": "ae796f9c.a.18960645-2"
+          },
+          "genres": [],
+          "disclaimers": []
+        }
+      ],
+      "labels": [
+        {
+          "id": 714121,
+          "name": "Major Family"
+        }
+      ],
+      "available": true,
+      "availableForPremiumUsers": true,
+      "availableForOptions": [
+        "bookmate"
+      ],
+      "availableForMobile": true,
+      "availablePartially": false,
+      "bests": [
+        93865258
+      ],
+      "disclaimers": [],
+      "hasTrailer": false
+    },
+    {
+      "id": 34164265,
+      "error": "not-found"
+    }
+  ]
+}

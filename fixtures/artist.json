@@ -1,0 +1,311 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": {
+    "artist": {
+      "id": "5466847",
+      "name": "NBSPLV",
+      "various": false,
+      "composer": false,
+      "cover": {
+        "type": "from-artist-photos",
+        "uri": "avatars.yandex.net/get-music-content/10092855/097563c0.p.5466847/%%",
+        "prefix": "097563c0.p.5466847/"
+      },
+      "ogImage": "avatars.yandex.net/get-music-content/10092855/097563c0.p.5466847/%%",
+      "genres": [
+        "electronics"
+      ],
+      "counts": {
+        "tracks": 353,
+        "directAlbums": 205,
+        "alsoAlbums": 0,
+        "alsoTracks": 0
+      },
+      "available": true,
+      "disclaimers": [],
+      "ratings": {
+        "week": 614,
+        "month": 658,
+        "day": 663
+      },
+      "links": [],
+      "ticketsAvailable": false,
+      "likesCount": 1537415,
+      "dbAliases": [],
+      "extraActions": [],
+      "derivedColors": {
+        "average": "#1e1e1e",
+        "waveText": "#e0e0e0",
+        "miniPlayer": "#b7b7b7",
+        "accent": "#999999"
+      }
+    },
+    "albums": [],
+    "alsoAlbums": [],
+    "lastReleaseIds": [
+      43367646,
+      42366570,
+      42227461,
+      42100618,
+      41806744
+    ],
+    "popularTracks": [],
+    "bandlinkScannerLink": {
+      "title": "Плейлисты, где встречается",
+      "subtitle": "NBSPLV",
+      "url": "https://band.link/scanner?search=5466847&type=artist_id&service=yandex_music",
+      "imgUrl": "avatars.mds.yandex.net/get-music-misc/30221/img.646498814b5d5f7b410e6685/%%"
+    },
+    "similarArtists": [],
+    "allCovers": [],
+    "concerts": [],
+    "videos": [],
+    "clips": [],
+    "vinyls": [],
+    "hasPromotions": false,
+    "lastReleases": [
+      {
+        "id": 43367646,
+        "title": "Dreaming Clouds",
+        "type": "single",
+        "metaType": "music",
+        "year": 2026,
+        "releaseDate": "2026-08-28T00:00:00+03:00",
+        "coverUri": "avatars.yandex.net/get-music-content/17740720/64c59af0.a.43367646-1/%%",
+        "ogImage": "avatars.yandex.net/get-music-content/17740720/64c59af0.a.43367646-1/%%",
+        "genre": "electronics",
+        "trackCount": 1,
+        "likesCount": 58,
+        "recent": true,
+        "veryImportant": false,
+        "artists": [
+          {
+            "id": 5466847,
+            "name": "NBSPLV",
+            "various": false,
+            "composer": false,
+            "available": true,
+            "cover": {
+              "type": "from-artist-photos",
+              "uri": "avatars.yandex.net/get-music-content/10092855/097563c0.p.5466847/%%",
+              "prefix": "097563c0.p.5466847/"
+            },
+            "genres": [],
+            "disclaimers": []
+          }
+        ],
+        "labels": [
+          {
+            "id": 2339481,
+            "name": "NBSPLV"
+          }
+        ],
+        "available": true,
+        "availableForPremiumUsers": true,
+        "availableForOptions": [
+          "bookmate"
+        ],
+        "availableForMobile": true,
+        "availablePartially": false,
+        "bests": [],
+        "disclaimers": [],
+        "listeningFinished": false
+      },
+      {
+        "id": 42366570,
+        "title": "Lunar Snow",
+        "type": "single",
+        "metaType": "music",
+        "year": 2026,
+        "releaseDate": "2026-08-14T00:00:00+03:00",
+        "coverUri": "avatars.yandex.net/get-music-content/19035207/13ada2ec.a.42366570-1/%%",
+        "ogImage": "avatars.yandex.net/get-music-content/19035207/13ada2ec.a.42366570-1/%%",
+        "genre": "electronics",
+        "trackCount": 1,
+        "likesCount": 72,
+        "recent": true,
+        "veryImportant": false,
+        "artists": [
+          {
+            "id": 5466847,
+            "name": "NBSPLV",
+            "various": false,
+            "composer": false,
+            "available": true,
+            "cover": {
+              "type": "from-artist-photos",
+              "uri": "avatars.yandex.net/get-music-content/10092855/097563c0.p.5466847/%%",
+              "prefix": "097563c0.p.5466847/"
+            },
+            "genres": [],
+            "disclaimers": []
+          }
+        ],
+        "labels": [
+          {
+            "id": 2339481,
+            "name": "NBSPLV"
+          }
+        ],
+        "available": true,
+        "availableForPremiumUsers": true,
+        "availableForOptions": [
+          "bookmate"
+        ],
+        "availableForMobile": true,
+        "availablePartially": false,
+        "bests": [],
+        "disclaimers": [],
+        "listeningFinished": false
+      },
+      {
+        "id": 42227461,
+        "title": "Foreword",
+        "type": "single",
+        "metaType": "music",
+        "year": 2026,
+        "releaseDate": "2026-07-31T00:00:00+03:00",
+        "coverUri": "avatars.yandex.net/get-music-content/17674835/2faaa1e1.a.42227461-1/%%",
+        "ogImage": "avatars.yandex.net/get-music-content/17674835/2faaa1e1.a.42227461-1/%%",
+        "genre": "electronics",
+        "trackCount": 1,
+        "likesCount": 103,
+        "recent": false,
+        "veryImportant": false,
+        "artists": [
+          {
+            "id": 5466847,
+            "name": "NBSPLV",
+            "various": false,
+            "composer": false,
+            "available": true,
+            "cover": {
+              "type": "from-artist-photos",
+              "uri": "avatars.yandex.net/get-music-content/10092855/097563c0.p.5466847/%%",
+              "prefix": "097563c0.p.5466847/"
+            },
+            "genres": [],
+            "disclaimers": []
+          }
+        ],
+        "labels": [
+          {
+            "id": 2339481,
+            "name": "NBSPLV"
+          }
+        ],
+        "available": true,
+        "availableForPremiumUsers": true,
+        "availableForOptions": [
+          "bookmate"
+        ],
+        "availableForMobile": true,
+        "availablePartially": false,
+        "bests": [],
+        "disclaimers": [],
+        "listeningFinished": false
+      },
+      {
+        "id": 42100618,
+        "title": "Relativity",
+        "type": "single",
+        "metaType": "music",
+        "year": 2026,
+        "releaseDate": "2026-07-17T00:00:00+03:00",
+        "coverUri": "avatars.yandex.net/get-music-content/17655650/228ed0ce.a.42100618-1/%%",
+        "ogImage": "avatars.yandex.net/get-music-content/17655650/228ed0ce.a.42100618-1/%%",
+        "genre": "electronics",
+        "trackCount": 1,
+        "likesCount": 82,
+        "recent": false,
+        "veryImportant": false,
+        "artists": [
+          {
+            "id": 5466847,
+            "name": "NBSPLV",
+            "various": false,
+            "composer": false,
+            "available": true,
+            "cover": {
+              "type": "from-artist-photos",
+              "uri": "avatars.yandex.net/get-music-content/10092855/097563c0.p.5466847/%%",
+              "prefix": "097563c0.p.5466847/"
+            },
+            "genres": [],
+            "disclaimers": []
+          }
+        ],
+        "labels": [
+          {
+            "id": 2339481,
+            "name": "NBSPLV"
+          }
+        ],
+        "available": true,
+        "availableForPremiumUsers": true,
+        "availableForOptions": [
+          "bookmate"
+        ],
+        "availableForMobile": true,
+        "availablePartially": false,
+        "bests": [],
+        "disclaimers": [],
+        "listeningFinished": false
+      },
+      {
+        "id": 41806744,
+        "title": "Tangible",
+        "type": "single",
+        "metaType": "music",
+        "year": 2026,
+        "releaseDate": "2026-07-03T00:00:00+03:00",
+        "coverUri": "avatars.yandex.net/get-music-content/19752797/9382250e.a.41806744-1/%%",
+        "ogImage": "avatars.yandex.net/get-music-content/19752797/9382250e.a.41806744-1/%%",
+        "genre": "electronics",
+        "trackCount": 1,
+        "likesCount": 126,
+        "recent": false,
+        "veryImportant": false,
+        "artists": [
+          {
+            "id": 5466847,
+            "name": "NBSPLV",
+            "various": false,
+            "composer": false,
+            "available": true,
+            "cover": {
+              "type": "from-artist-photos",
+              "uri": "avatars.yandex.net/get-music-content/10092855/097563c0.p.5466847/%%",
+              "prefix": "097563c0.p.5466847/"
+            },
+            "genres": [],
+            "disclaimers": []
+          }
+        ],
+        "labels": [
+          {
+            "id": 2339481,
+            "name": "NBSPLV"
+          }
+        ],
+        "available": true,
+        "availableForPremiumUsers": true,
+        "availableForOptions": [
+          "bookmate"
+        ],
+        "availableForMobile": true,
+        "availablePartially": false,
+        "bests": [],
+        "disclaimers": [],
+        "listeningFinished": false
+      }
+    ],
+    "extraActions": [],
+    "customWave": {
+      "title": "NBSPLV",
+      "animationUrl": "https://music-custom-wave-media.s3.yandex.net/base.json",
+      "header": "Моя волна по исполнителю",
+      "backgroundImageUrl": "avatars.mds.yandex.net/get-music-misc/28052/custom-wave-default-artist-background.image/%%"
+    }
+  }
+}

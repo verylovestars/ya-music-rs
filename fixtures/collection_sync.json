@@ -1,0 +1,128 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": {
+    "values": {
+      "likedAlbums": {
+        "info": {
+          "revision": 20,
+          "checksum": {
+            "albumIdsMurMur2": "20_3070039214"
+          }
+        },
+        "values": {
+          "liked": [
+            {
+              "albumId": 26779243,
+              "timestamp": "2024-10-12T11:36:49Z"
+            },
+            {
+              "albumId": 18960645,
+              "timestamp": "2024-11-06T18:53:16Z"
+            },
+            {
+              "albumId": 34164265,
+              "timestamp": "2025-01-19T15:34:13Z"
+            },
+            {
+              "albumId": 35135879,
+              "timestamp": "2025-02-04T06:53:29Z"
+            }
+          ]
+        }
+      },
+      "likedArtists": {
+        "info": {
+          "revision": 27,
+          "checksum": {
+            "likedArtistIdsMurMur2": "27_1998731819",
+            "dislikedArtistIdsMurMur2": "27_1097536466"
+          }
+        },
+        "values": {
+          "liked": [
+            {
+              "artistId": 5466847,
+              "timestamp": "2024-08-06T17:55:24Z"
+            },
+            {
+              "artistId": 5944214,
+              "timestamp": "2024-08-06T17:55:48Z"
+            },
+            {
+              "artistId": 3108695,
+              "timestamp": "2024-08-06T17:56:02Z"
+            },
+            {
+              "artistId": 49522,
+              "timestamp": "2024-08-06T17:56:02Z"
+            }
+          ],
+          "disliked": []
+        }
+      },
+      "likedPlaylists": {
+        "values": {
+          "liked": [
+            {
+              "compositeData": {
+                "uid": 1000000001,
+                "kind": 1007,
+                "timestamp": "2025-03-28T09:17:51Z"
+              },
+              "info": {
+                "revision": 31,
+                "snapshot": 32
+              }
+            },
+            {
+              "compositeData": {
+                "uid": 2287949645,
+                "kind": 1148841,
+                "timestamp": "2025-12-01T08:01:58Z"
+              },
+              "info": {
+                "revision": 0,
+                "snapshot": 1
+              }
+            }
+          ]
+        }
+      },
+      "likedTracks": {
+        "info": {
+          "revision": 1607,
+          "checksum": {
+            "likedTrackIdsMurMur2": "1607_2254510013",
+            "dislikedTrackIdsMurMur2": "1607_1443215208"
+          }
+        },
+        "values": {
+          "liked": [
+            {
+              "trackId": "154625143",
+              "albumId": "43473733",
+              "timestamp": "2026-08-31T11:10:33Z"
+            },
+            {
+              "trackId": "41336630",
+              "albumId": "6081897",
+              "timestamp": "2026-08-30T13:53:13Z"
+            },
+            {
+              "trackId": "555318",
+              "albumId": "204706",
+              "timestamp": "2026-08-29T10:26:34Z"
+            }
+          ],
+          "disliked": [
+            {
+              "trackId": "95091028",
+              "albumId": "19359201",
+              "timestamp": "2026-07-28T12:02:53Z"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

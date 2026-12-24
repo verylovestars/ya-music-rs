@@ -1,0 +1,155 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": [
+    {
+      "owner": {
+        "uid": 1000000001,
+        "login": "test-user",
+        "name": "Test User",
+        "sex": "male",
+        "verified": false
+      },
+      "playlistUuid": "00000000-0000-0000-0000-000000001009",
+      "available": true,
+      "uid": 1000000001,
+      "kind": 1009,
+      "title": "I can do like this",
+      "revision": 5,
+      "snapshot": 6,
+      "trackCount": 4,
+      "visibility": "public",
+      "collective": false,
+      "created": "2026-01-28T10:44:56+00:00",
+      "modified": "2026-02-25T19:57:14+00:00",
+      "isBanner": false,
+      "isPremiere": false,
+      "durationMs": 1037230,
+      "cover": {
+        "type": "mosaic",
+        "itemsUri": [
+          "avatars.yandex.net/get-music-content/2397565/99a6699a.a.12914114-1/%%",
+          "avatars.yandex.net/get-music-content/14651289/f15fd2fa.a.28032319-2/%%",
+          "avatars.yandex.net/get-music-content/17659240/4ad1eb95.a.40225400-1/%%",
+          "avatars.yandex.net/get-music-content/103235/b68ca63c.a.6336629-1/%%"
+        ],
+        "custom": false
+      },
+      "ogImage": "avatars.yandex.net/get-music-content/2397565/99a6699a.a.12914114-1/%%",
+      "tags": [],
+      "customWave": {
+        "title": "I can do like this",
+        "animationUrl": "https://music-custom-wave-media.s3.yandex.net/base.json",
+        "position": "default",
+        "header": "Моя волна по плейлисту",
+        "backgroundImageUrl": "avatars.mds.yandex.net/get-music-misc/28052/custom-wave-default-playlist-background.image/%%",
+        "squareAgentAnimation": "https://music-custom-wave-media.music.yandex.net/OLRwjRlyUe"
+      },
+      "derivedColors": {
+        "average": "#49463d",
+        "waveText": "#e0e0e0",
+        "miniPlayer": "#bdbab1",
+        "accent": "#a29d8f"
+      }
+    },
+    {
+      "owner": {
+        "uid": 1000000001,
+        "login": "test-user",
+        "name": "Test User",
+        "sex": "male",
+        "verified": false
+      },
+      "playlistUuid": "00000000-0000-0000-0000-000000001008",
+      "available": true,
+      "uid": 1000000001,
+      "kind": 1008,
+      "title": "Top",
+      "revision": 19,
+      "snapshot": 20,
+      "trackCount": 18,
+      "visibility": "public",
+      "collective": false,
+      "created": "2025-11-03T16:37:19+00:00",
+      "modified": "2025-11-03T16:43:53+00:00",
+      "isBanner": false,
+      "isPremiere": false,
+      "durationMs": 4107550,
+      "cover": {
+        "type": "mosaic",
+        "itemsUri": [
+          "avatars.yandex.net/get-music-content/16469857/85d9964c.a.6653370-4/%%",
+          "avatars.yandex.net/get-music-content/9784575/2d5021b8.a.26497957-1/%%",
+          "avatars.yandex.net/get-music-content/14304155/94d7ac95.a.37770673-1/%%",
+          "avatars.yandex.net/get-music-content/14350511/e1d1ffe5.a.37005839-1/%%"
+        ],
+        "custom": false
+      },
+      "ogImage": "avatars.yandex.net/get-music-content/16469857/85d9964c.a.6653370-4/%%",
+      "tags": [],
+      "customWave": {
+        "title": "Top",
+        "animationUrl": "https://music-custom-wave-media.s3.yandex.net/base.json",
+        "position": "default",
+        "header": "Моя волна по плейлисту",
+        "backgroundImageUrl": "avatars.mds.yandex.net/get-music-misc/28052/custom-wave-default-playlist-background.image/%%",
+        "squareAgentAnimation": "https://music-custom-wave-media.music.yandex.net/OLRwjRlyUe"
+      },
+      "derivedColors": {
+        "average": "#424242",
+        "waveText": "#e0e0e0",
+        "miniPlayer": "#b7b7b7",
+        "accent": "#999999"
+      }
+    },
+    {
+      "owner": {
+        "uid": 1000000001,
+        "login": "test-user",
+        "name": "Test User",
+        "sex": "male",
+        "verified": false
+      },
+      "playlistUuid": "00000000-0000-0000-0000-000000001007",
+      "available": true,
+      "uid": 1000000001,
+      "kind": 1007,
+      "title": "Lounge",
+      "revision": 31,
+      "snapshot": 32,
+      "trackCount": 30,
+      "visibility": "public",
+      "collective": false,
+      "created": "2025-03-26T13:01:41+00:00",
+      "modified": "2025-05-07T08:03:10+00:00",
+      "isBanner": false,
+      "isPremiere": false,
+      "durationMs": 7502190,
+      "cover": {
+        "type": "mosaic",
+        "itemsUri": [
+          "avatars.yandex.net/get-music-content/6021799/85362b1e.a.22096287-1/%%",
+          "avatars.yandex.net/get-music-content/5314916/06dc5830.a.21782760-1/%%",
+          "avatars.yandex.net/get-music-content/49876/5dd34475.a.4631184-1/%%",
+          "avatars.yandex.net/get-music-content/103235/c9b47bb4.a.5977536-1/%%"
+        ],
+        "custom": false
+      },
+      "ogImage": "avatars.yandex.net/get-music-content/6021799/85362b1e.a.22096287-1/%%",
+      "tags": [],
+      "customWave": {
+        "title": "Lounge",
+        "animationUrl": "https://music-custom-wave-media.s3.yandex.net/base.json",
+        "position": "default",
+        "header": "Моя волна по плейлисту",
+        "backgroundImageUrl": "avatars.mds.yandex.net/get-music-misc/28052/custom-wave-default-playlist-background.image/%%",
+        "squareAgentAnimation": "https://music-custom-wave-media.music.yandex.net/OLRwjRlyUe"
+      },
+      "derivedColors": {
+        "average": "#1e1e1e",
+        "waveText": "#e0e0e0",
+        "miniPlayer": "#b7b7b7",
+        "accent": "#999999"
+      }
+    }
+  ]
+}

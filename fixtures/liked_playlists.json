@@ -1,0 +1,88 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": [
+    {
+      "owner": {
+        "uid": 2287949645,
+        "login": "yamusic-my2025",
+        "name": "yamusic-my2025",
+        "sex": "male",
+        "verified": true
+      },
+      "playlistUuid": "ps.00000000-0000-0000-0000-000000000000",
+      "available": true,
+      "uid": 2287949645,
+      "kind": 1148841,
+      "title": "Мой 2025",
+      "description": "Это всё — музыка вашего года",
+      "descriptionFormatted": "Это всё — музыка вашего года",
+      "revision": 0,
+      "snapshot": 1,
+      "trackCount": 48,
+      "visibility": "public",
+      "collective": false,
+      "created": "2025-12-01T08:01:55+00:00",
+      "modified": "2025-12-01T08:01:55+00:00",
+      "isBanner": false,
+      "isPremiere": false,
+      "idForFrom": "rewind2025",
+      "everPlayed": false,
+      "coverWithoutText": {
+        "type": "pic",
+        "dir": "/get-music-user-playlist/10311229/example-a/",
+        "version": "1764073266263",
+        "uri": "avatars.yandex.net/get-music-user-playlist/10311229/example-a/%%?1764073266263",
+        "custom": true
+      },
+      "urlPart": "rewind2025",
+      "durationMs": 10705990,
+      "cover": {
+        "type": "pic",
+        "dir": "/get-music-user-playlist/10311229/example-a/",
+        "version": "1764096236665",
+        "uri": "avatars.yandex.net/get-music-user-playlist/11418140/example-b/%%?1764096236665",
+        "custom": true
+      },
+      "ogImage": "avatars.yandex.net/get-music-user-playlist/11401629/example-c/%%",
+      "ogTitle": "Менің 2025",
+      "ogDescription": "Жыл қорытындыларын есту үшін дыбысын шығарыңыз ",
+      "tags": [],
+      "madeFor": {
+        "userInfo": {
+          "uid": 1000000001,
+          "login": "test-user",
+          "name": "Test User",
+          "sex": "male",
+          "verified": false
+        },
+        "caseForms": {
+          "dative": "Test User",
+          "accusative": "Test User",
+          "instrumental": "Test User",
+          "genitive": "Test User",
+          "prepositional": "Test User",
+          "nominative": "Test User"
+        }
+      },
+      "madeForUser": {
+        "isMadeForUser": true,
+        "caseForms": {
+          "dative": "Test User",
+          "accusative": "Test User",
+          "instrumental": "Test User",
+          "genitive": "Test User",
+          "prepositional": "Test User",
+          "nominative": "Test User"
+        }
+      },
+      "generatedPlaylistType": "rewind2025",
+      "backgroundImageUrl": "avatars.yandex.net/get-music-user-playlist/10311229/REWIND_2025.rnd-711019658.personal-playlist-branding/%%",
+      "derivedColors": {
+        "average": "#3c0f18",
+        "waveText": "#ffc1ce",
+        "miniPlayer": "#e8869b",
+        "accent": "#de5370"
+      }
+    }
+  ]
+}

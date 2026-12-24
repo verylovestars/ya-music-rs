@@ -1,0 +1,479 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": {
+    "owner": {
+      "uid": 139954184,
+      "login": "music.partners",
+      "name": "Музыкальная редакция",
+      "sex": "female",
+      "verified": true
+    },
+    "playlistUuid": "1bdf7c70-0ff7-eb88-389d-476c54dc7176",
+    "available": true,
+    "uid": 139954184,
+    "kind": 1632,
+    "title": "Авиарежим: плейлист в самолёт",
+    "description": "Треки, которые погружают в безудержный отпуск, пока вы собираете чемоданы, стоите в очереди на таможню и несколько часов наблюдаете за облаками. ",
+    "descriptionFormatted": "Треки, которые погружают в безудержный отпуск, пока вы собираете чемоданы, стоите в очереди на таможню и несколько часов наблюдаете за облаками. ",
+    "revision": 244,
+    "snapshot": 349,
+    "trackCount": 162,
+    "visibility": "public",
+    "collective": false,
+    "created": "2016-05-19T10:59:12+00:00",
+    "modified": "2026-08-20T21:00:11+00:00",
+    "backgroundColor": "",
+    "textColor": "#000000",
+    "image": "",
+    "isBanner": false,
+    "isPremiere": false,
+    "durationMs": 31244920,
+    "cover": {
+      "type": "pic",
+      "dir": "/get-music-user-playlist/11418140/139954184.1632.52869/",
+      "version": "1748528052869",
+      "uri": "avatars.yandex.net/get-music-user-playlist/11418140/139954184.1632.52869/%%?1748528052869",
+      "custom": true
+    },
+    "ogImage": "avatars.yandex.net/get-music-user-playlist/11418140/139954184.1632.52869/%%?1748528052869",
+    "tracks": [
+      {
+        "id": 364729,
+        "originalIndex": 0,
+        "timestamp": "2026-08-20T21:00:11+00:00",
+        "track": {
+          "id": "364729",
+          "realId": "364729",
+          "title": "Memories",
+          "version": "feat. Kid Cudi",
+          "major": {
+            "id": 0,
+            "name": "-"
+          },
+          "available": true,
+          "availableForPremiumUsers": true,
+          "availableFullWithoutPermission": false,
+          "availableForOptions": [
+            "bookmate"
+          ],
+          "disclaimers": [],
+          "storageDir": "51327_109b74ca.36526310.1.609676",
+          "durationMs": 210840,
+          "fileSize": 0,
+          "r128": {
+            "i": -6.22,
+            "tp": 2.57
+          },
+          "fade": {
+            "inStart": 0.0,
+            "inStop": 1.5,
+            "outStart": 206.0,
+            "outStop": 210.8
+          },
+          "previewDurationMs": 30000,
+          "artists": [
+            {
+              "id": 452,
+              "name": "David Guetta",
+              "various": false,
+              "composer": false,
+              "available": true,
+              "cover": {
+                "type": "from-artist-photos",
+                "uri": "avatars.yandex.net/get-music-content/5559490/9503195f.p.452/%%",
+                "prefix": "9503195f.p.452/"
+              },
+              "genres": [],
+              "disclaimers": []
+            },
+            {
+              "id": 35349,
+              "name": "Kid Cudi",
+              "various": false,
+              "composer": false,
+              "available": true,
+              "cover": {
+                "type": "from-artist-photos",
+                "uri": "avatars.yandex.net/get-music-content/15142616/3f853b6a.p.35349/%%",
+                "prefix": "3f853b6a.p.35349/"
+              },
+              "genres": [],
+              "disclaimers": [],
+              "cutoutCover": {
+                "uri": "avatars.yandex.net/get-music-content/16616584/2701bbe7.c.989453/%%"
+              }
+            }
+          ],
+          "albums": [
+            {
+              "id": 7416604,
+              "title": "One More Love",
+              "metaType": "music",
+              "contentWarning": "explicit",
+              "year": 2011,
+              "releaseDate": "2011-08-05T00:00:00+04:00",
+              "coverUri": "avatars.yandex.net/get-music-content/175191/7e9acba1.a.7416604-1/%%",
+              "cover": {
+                "uri": "avatars.yandex.net/get-music-content/175191/7e9acba1.a.7416604-1/%%"
+              },
+              "ogImage": "avatars.yandex.net/get-music-content/175191/7e9acba1.a.7416604-1/%%",
+              "genre": "edmgenre",
+              "trackCount": 15,
+              "likesCount": 1567,
+              "recent": false,
+              "veryImportant": false,
+              "artists": [
+                {
+                  "id": 452,
+                  "name": "David Guetta",
+                  "various": false,
+                  "composer": false,
+                  "available": true,
+                  "cover": {
+                    "type": "from-artist-photos",
+                    "uri": "avatars.yandex.net/get-music-content/5559490/9503195f.p.452/%%",
+                    "prefix": "9503195f.p.452/"
+                  },
+                  "genres": [],
+                  "disclaimers": []
+                }
+              ],
+              "labels": [
+                {
+                  "id": 32558,
+                  "name": "Gum Records"
+                }
+              ],
+              "available": true,
+              "availableForPremiumUsers": true,
+              "availableForOptions": [
+                "bookmate"
+              ],
+              "availableForMobile": true,
+              "availablePartially": false,
+              "bests": [
+                1600255,
+                550048,
+                364729
+              ],
+              "disclaimers": [
+                "explicit",
+                "exclamationIcon:671a23afcec5646906723a52",
+                "descriptionText:67370c8e13b92b0a60256675"
+              ],
+              "hasTrailer": false,
+              "trackPosition": {
+                "volume": 1,
+                "index": 4
+              }
+            }
+          ],
+          "coverUri": "avatars.yandex.net/get-music-content/175191/7e9acba1.a.7416604-1/%%",
+          "derivedColors": {
+            "average": "#999999",
+            "waveText": "#e0e0e0",
+            "miniPlayer": "#b7b7b7",
+            "accent": "#999999"
+          },
+          "ogImage": "avatars.yandex.net/get-music-content/175191/7e9acba1.a.7416604-1/%%",
+          "lyricsAvailable": true,
+          "type": "music",
+          "rememberPosition": false,
+          "backgroundVideoUri": "https://runtime.strm.yandex.ru/videos/vplvztt4bjdn7theg63n/outputs/f2f601ad41b75e0d3067dfdbdc4a24.mp4",
+          "trackSharingFlag": "COVER_ONLY",
+          "playerId": "vplvztt4bjdn7theg63n",
+          "lyricsInfo": {
+            "hasAvailableSyncLyrics": true,
+            "hasAvailableTextLyrics": true
+          },
+          "trackSource": "OWN",
+          "specialAudioResources": [
+            "smart_preview"
+          ],
+          "backgroundVideoId": "vplvztt4bjdn7theg63n"
+        },
+        "recent": false,
+        "originalShuffleIndex": 0
+      },
+      {
+        "id": 73360058,
+        "originalIndex": 1,
+        "timestamp": "2026-08-20T21:00:11+00:00",
+        "track": {
+          "id": "73360058",
+          "realId": "73360058",
+          "title": "Animal Style",
+          "contentWarning": "explicit",
+          "major": {
+            "id": 0,
+            "name": "-"
+          },
+          "available": true,
+          "availableForPremiumUsers": true,
+          "availableFullWithoutPermission": false,
+          "availableForOptions": [
+            "bookmate"
+          ],
+          "disclaimers": [
+            "explicit",
+            "exclamationIcon:671a23afcec5646906723a52",
+            "descriptionText:67370c8e13b92b0a60256675"
+          ],
+          "storageDir": "51327_109b74ca.36526310.1.609676",
+          "durationMs": 204520,
+          "fileSize": 0,
+          "r128": {
+            "i": -10.21,
+            "tp": 0.42
+          },
+          "fade": {
+            "inStart": 0.1,
+            "inStop": 1.5,
+            "outStart": 198.1,
+            "outStop": 199.8
+          },
+          "previewDurationMs": 30000,
+          "artists": [
+            {
+              "id": 7252371,
+              "name": "daydream Masi",
+              "various": false,
+              "composer": false,
+              "available": true,
+              "cover": {
+                "type": "from-artist-photos",
+                "uri": "avatars.yandex.net/get-music-content/4399644/3a9bafa6.p.7252371/%%",
+                "prefix": "3a9bafa6.p.7252371/"
+              },
+              "genres": [],
+              "disclaimers": []
+            }
+          ],
+          "albums": [
+            {
+              "id": 14142622,
+              "title": "Movie Scenes EP",
+              "type": "single",
+              "metaType": "music",
+              "contentWarning": "explicit",
+              "year": 2021,
+              "releaseDate": "2021-03-05T00:00:00+03:00",
+              "coverUri": "avatars.yandex.net/get-music-content/4304260/751cd1dd.a.14142622-1/%%",
+              "cover": {
+                "uri": "avatars.yandex.net/get-music-content/4304260/751cd1dd.a.14142622-1/%%"
+              },
+              "ogImage": "avatars.yandex.net/get-music-content/4304260/751cd1dd.a.14142622-1/%%",
+              "genre": "indie",
+              "trackCount": 5,
+              "likesCount": 8,
+              "recent": false,
+              "veryImportant": false,
+              "artists": [
+                {
+                  "id": 7252371,
+                  "name": "daydream Masi",
+                  "various": false,
+                  "composer": false,
+                  "available": true,
+                  "cover": {
+                    "type": "from-artist-photos",
+                    "uri": "avatars.yandex.net/get-music-content/4399644/3a9bafa6.p.7252371/%%",
+                    "prefix": "3a9bafa6.p.7252371/"
+                  },
+                  "genres": [],
+                  "disclaimers": []
+                }
+              ],
+              "labels": [
+                {
+                  "id": 2004,
+                  "name": "Interscope"
+                }
+              ],
+              "available": true,
+              "availableForPremiumUsers": true,
+              "availableForOptions": [
+                "bookmate"
+              ],
+              "availableForMobile": true,
+              "availablePartially": false,
+              "bests": [
+                73360058
+              ],
+              "disclaimers": [
+                "explicit",
+                "exclamationIcon:671a23afcec5646906723a52",
+                "descriptionText:67370c8e13b92b0a60256675"
+              ],
+              "hasTrailer": false,
+              "trackPosition": {
+                "volume": 1,
+                "index": 3
+              }
+            }
+          ],
+          "coverUri": "avatars.yandex.net/get-music-content/4304260/751cd1dd.a.14142622-1/%%",
+          "derivedColors": {
+            "average": "#4f7080",
+            "waveText": "#c1eaff",
+            "miniPlayer": "#a7bdc8",
+            "accent": "#81a0b0"
+          },
+          "ogImage": "avatars.yandex.net/get-music-content/4304260/751cd1dd.a.14142622-1/%%",
+          "lyricsAvailable": false,
+          "type": "music",
+          "rememberPosition": false,
+          "trackSharingFlag": "COVER_ONLY",
+          "lyricsInfo": {
+            "hasAvailableSyncLyrics": false,
+            "hasAvailableTextLyrics": false
+          },
+          "trackSource": "OWN",
+          "specialAudioResources": [
+            "smart_preview"
+          ]
+        },
+        "recent": false,
+        "originalShuffleIndex": 1
+      },
+      {
+        "id": 112194562,
+        "originalIndex": 2,
+        "timestamp": "2026-08-20T21:00:11+00:00",
+        "track": {
+          "id": "112194562",
+          "realId": "112194562",
+          "title": "Shadows",
+          "major": {
+            "id": 0,
+            "name": "-"
+          },
+          "available": true,
+          "availableForPremiumUsers": true,
+          "availableFullWithoutPermission": false,
+          "availableForOptions": [
+            "bookmate"
+          ],
+          "disclaimers": [],
+          "storageDir": "51327_109b74ca.36526310.1.609676",
+          "durationMs": 230000,
+          "fileSize": 0,
+          "r128": {
+            "i": -6.51,
+            "tp": 0.18
+          },
+          "fade": {
+            "inStart": 0.3,
+            "inStop": 1.5,
+            "outStart": 224.5,
+            "outStop": 228.1
+          },
+          "previewDurationMs": 30000,
+          "artists": [
+            {
+              "id": 3746633,
+              "name": "Parks, Squares And Alleys",
+              "various": false,
+              "composer": false,
+              "available": true,
+              "cover": {
+                "type": "from-artist-photos",
+                "uri": "avatars.yandex.net/get-music-content/16450533/2caeeb3c.p.3746633/%%",
+                "prefix": "2caeeb3c.p.3746633/"
+              },
+              "genres": [],
+              "disclaimers": [],
+              "cutoutCover": {
+                "uri": "avatars.yandex.net/get-music-content/18132539/12078cf3.c.139587/%%"
+              }
+            }
+          ],
+          "albums": [
+            {
+              "id": 25537231,
+              "title": "Better off Dead",
+              "metaType": "music",
+              "year": 2023,
+              "releaseDate": "2023-04-28T00:00:00+03:00",
+              "coverUri": "avatars.yandex.net/get-music-content/14651289/689d7efc.a.25537231-2/%%",
+              "cover": {
+                "uri": "avatars.yandex.net/get-music-content/14651289/689d7efc.a.25537231-2/%%"
+              },
+              "ogImage": "avatars.yandex.net/get-music-content/14651289/689d7efc.a.25537231-2/%%",
+              "genre": "local-indie",
+              "trackCount": 4,
+              "likesCount": 179,
+              "recent": false,
+              "veryImportant": false,
+              "artists": [
+                {
+                  "id": 3746633,
+                  "name": "Parks, Squares And Alleys",
+                  "various": false,
+                  "composer": false,
+                  "available": true,
+                  "cover": {
+                    "type": "from-artist-photos",
+                    "uri": "avatars.yandex.net/get-music-content/16450533/2caeeb3c.p.3746633/%%",
+                    "prefix": "2caeeb3c.p.3746633/"
+                  },
+                  "genres": [],
+                  "disclaimers": [],
+                  "cutoutCover": {
+                    "uri": "avatars.yandex.net/get-music-content/18132539/12078cf3.c.139587/%%"
+                  }
+                }
+              ],
+              "labels": [
+                {
+                  "id": 5000693,
+                  "name": "Sergei Khavro"
+                }
+              ],
+              "available": true,
+              "availableForPremiumUsers": true,
+              "availableForOptions": [
+                "bookmate"
+              ],
+              "availableForMobile": true,
+              "availablePartially": false,
+              "bests": [
+                112194562
+              ],
+              "disclaimers": [],
+              "hasTrailer": false,
+              "trackPosition": {
+                "volume": 1,
+                "index": 2
+              }
+            }
+          ],
+          "coverUri": "avatars.yandex.net/get-music-content/14651289/689d7efc.a.25537231-2/%%",
+          "derivedColors": {
+            "average": "#999999",
+            "waveText": "#e0e0e0",
+            "miniPlayer": "#b7b7b7",
+            "accent": "#999999"
+          },
+          "ogImage": "avatars.yandex.net/get-music-content/14651289/689d7efc.a.25537231-2/%%",
+          "lyricsAvailable": true,
+          "type": "music",
+          "rememberPosition": false,
+          "trackSharingFlag": "COVER_ONLY",
+          "lyricsInfo": {
+            "hasAvailableSyncLyrics": true,
+            "hasAvailableTextLyrics": true
+          },
+          "trackSource": "OWN",
+          "specialAudioResources": [
+            "smart_preview"
+          ]
+        },
+        "recent": false,
+        "originalShuffleIndex": 2
+      }
+    ],
+    "likesCount": 80503,
+    "hasTrailer": true
+  }
+}

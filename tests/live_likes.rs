@@ -1,0 +1,135 @@
+//! Like and unlike against a real account.
+//!
+//! Ignored by default: needs the network and a token in `YM_TOKEN`. Run with
+//! `cargo test --test live_likes -- --ignored --nocapture`.
+//!
+//! The tests skip anything the account already likes, and unlike on every exit path,
+//! so the library is left as it was.
+
+use ya_music::{AccessToken, Client};
+
+/// "Clint Eastwood" by Gorillaz.
+const TRACK: &str = "20599729";
+
+/// "Moon Trip Radio" by Clams Casino.
+const ALBUM: u64 = 9_018_708;
+
+async fn authenticated() -> Option<Client> {
+    let token = std::env::var("YM_TOKEN").map(AccessToken::new).ok()?;
+    let client = Client::authenticated(&token).ok()?;
+    client.account().await.ok()?;
+    Some(client)
+}
+
+#[tokio::test]
+#[ignore = "mutates the real account's library, so run deliberately"]
+async fn liking_then_unliking_a_track_restores_the_library() {
+    let Some(client) = authenticated().await else {
+        println!("skipped: YM_TOKEN is not set");
+        return;
+    };
+
+    let before = match client.liked_track_ids().await {
+        Ok(ids) => ids,
+        Err(error) => {
+            println!("skipped: could not read liked ids: {error}");
+            return;
+        }
+    };
+
+    if before.iter().any(|id| id == TRACK) {
+        println!(
+            "skipped: {TRACK} is already liked on this account, and picking a track \
+             the user actually likes to unlike would corrupt their library"
+        );
+        return;
+    }
+
+    client.like_track(TRACK).await.expect("like_track succeeds");
+
+    // Nothing may return early from here until the like is undone.
+    let result: Result<(), String> = async {
+        let after_like = client
+            .liked_track_ids()
+            .await
+            .map_err(|error| format!("liked_track_ids after like failed: {error}"))?;
+
+        if !after_like.iter().any(|id| id == TRACK) {
+            return Err(format!(
+                "{TRACK} was liked but does not appear in liked_track_ids"
+            ));
+        }
+
+        Ok(())
+    }
+    .await;
+
+    let unlike_result = client.unlike_track(TRACK).await;
+
+    let after_unlike = client.liked_track_ids().await;
+
+    println!("liked before: {} track(s)", before.len());
+    println!("like result checked: {result:?}");
+    println!("unlike_track result: {unlike_result:?}");
+
+    unlike_result.expect("unlike_track succeeds");
+    let after_unlike = after_unlike.expect("liked_track_ids after unlike succeeds");
+
+    assert!(
+        !after_unlike.iter().any(|id| id == TRACK),
+        "{TRACK} is still present in liked_track_ids after unlike_track"
+    );
+
+    result.expect("the track appeared in liked_track_ids while liked");
+
+    println!("round trip confirmed: {TRACK} liked, seen, unliked, and gone");
+}
+
+#[tokio::test]
+#[ignore = "mutates the real account's library, so run deliberately"]
+async fn liking_then_unliking_an_album_restores_the_library() {
+    let Some(client) = authenticated().await else {
+        println!("skipped: YM_TOKEN is not set");
+        return;
+    };
+
+    let before = match client.likes_snapshot().await {
+        Ok(snapshot) => snapshot,
+        Err(error) => {
+            println!("skipped: could not read the collection: {error}");
+            return;
+        }
+    };
+
+    let is_present = |snapshot: &ya_music::LikesSnapshot| snapshot.album_ids.contains(&ALBUM);
+
+    if is_present(&before) {
+        println!(
+            "skipped: album {ALBUM} is already liked on this account, and unliking one \
+             the user actually likes would corrupt their library"
+        );
+        return;
+    }
+
+    client.like_album(ALBUM).await.expect("like_album succeeds");
+
+    let seen = client.likes_snapshot().await;
+
+    let unlike = client.unlike_album(ALBUM).await;
+    let after = client.likes_snapshot().await;
+
+    println!("liked albums before: {}", before.album_ids.len());
+    println!("unlike result: {unlike:?}");
+
+    unlike.expect("unlike_album succeeds");
+    let after = after.expect("the collection after unlike succeeds");
+    assert!(!is_present(&after), "album {ALBUM} survived the unlike");
+
+    let seen = seen.expect("the collection while liked succeeds");
+    assert!(
+        is_present(&seen),
+        "album {ALBUM} did not appear while liked"
+    );
+
+    println!("round trip confirmed: album {ALBUM} liked, seen, unliked, and gone");
+}

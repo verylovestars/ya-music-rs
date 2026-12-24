@@ -1,0 +1,405 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": {
+    "contentId": "REDACTED",
+    "blocks": [
+      {
+        "id": "AmXnWrjS",
+        "type": "play-contexts",
+        "typeForFrom": "play-contexts",
+        "title": "Вы недавно слушали",
+        "entities": [
+          {
+            "id": "zJ7xL2JJ",
+            "type": "play-context",
+            "data": {
+              "client": "web",
+              "context": "album",
+              "contextItem": "43481949",
+              "payload": {
+                "id": 43481949,
+                "title": "Robotboy",
+                "type": "single",
+                "metaType": "music",
+                "year": 2026,
+                "releaseDate": "2026-08-11T21:00:00+00:00",
+                "coverUri": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%",
+                "ogImage": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%",
+                "genre": "foreignrap",
+                "trackCount": 1,
+                "likesCount": 422,
+                "recent": true,
+                "veryImportant": false,
+                "artists": [
+                  {
+                    "id": 4155092,
+                    "name": "Yung Lean",
+                    "various": false,
+                    "composer": false,
+                    "cover": {
+                      "type": "from-artist-photos",
+                      "prefix": "10293259.p.4155092/",
+                      "uri": "avatars.yandex.net/get-music-content/113160/10293259.p.4155092/%%"
+                    },
+                    "genres": [],
+                    "disclaimers": []
+                  }
+                ],
+                "labels": [
+                  {
+                    "id": 48065,
+                    "name": "Young"
+                  },
+                  {
+                    "id": 5403513,
+                    "name": "Yung Lean"
+                  }
+                ],
+                "available": true,
+                "availableForPremiumUsers": true,
+                "availableForOptions": [
+                  "bookmate"
+                ],
+                "availableForMobile": true,
+                "availablePartially": false,
+                "bests": [],
+                "disclaimers": []
+              }
+            }
+          },
+          {
+            "id": "2YlelAmw",
+            "type": "play-context",
+            "data": {
+              "client": "web",
+              "context": "playlist",
+              "contextItem": "139954184:1632",
+              "payload": {
+                "uid": 139954184,
+                "kind": 1632,
+                "title": "Авиарежим: плейлист в самолёт",
+                "description": "Треки, которые погружают в безудержный отпуск, пока вы собираете чемоданы, стоите в очереди на таможню и несколько часов наблюдаете за облаками. ",
+                "descriptionFormatted": "Треки, которые погружают в безудержный отпуск, пока вы собираете чемоданы, стоите в очереди на таможню и несколько часов наблюдаете за облаками. ",
+                "revision": 244,
+                "snapshot": 349,
+                "visibility": "public",
+                "collective": false,
+                "created": "2016-05-19T10:59:12+00:00",
+                "modified": "2026-08-20T21:00:11+00:00",
+                "available": true,
+                "backgroundColor": "",
+                "textColor": "#000000",
+                "image": "",
+                "isBanner": false,
+                "isPremiere": false,
+                "owner": {
+                  "uid": 139954184,
+                  "login": "music.partners",
+                  "name": "Музыкальная редакция",
+                  "sex": "female",
+                  "verified": true
+                },
+                "trackCount": 162,
+                "cover": {
+                  "type": "pic",
+                  "dir": "/get-music-user-playlist/11418140/139954184.1632.52869/",
+                  "version": "1748528052869",
+                  "uri": "avatars.yandex.net/get-music-user-playlist/11418140/139954184.1632.52869/%%?1748528052869",
+                  "custom": true
+                },
+                "likesCount": 80503,
+                "topArtist": []
+              }
+            }
+          },
+          {
+            "id": "yuAtl4zE",
+            "type": "play-context",
+            "data": {
+              "client": "iphone",
+              "context": "album",
+              "contextItem": "42759623",
+              "payload": {
+                "id": 42759623,
+                "title": "BLACK BOX 2",
+                "metaType": "music",
+                "contentWarning": "explicit",
+                "year": 2026,
+                "releaseDate": "2026-06-25T21:00:00+00:00",
+                "coverUri": "avatars.yandex.net/get-music-content/17699177/fe7a2a6e.a.42759623-1/%%",
+                "ogImage": "avatars.yandex.net/get-music-content/17699177/fe7a2a6e.a.42759623-1/%%",
+                "genre": "rusrap",
+                "trackCount": 16,
+                "likesCount": 17777,
+                "recent": false,
+                "veryImportant": false,
+                "artists": [
+                  {
+                    "id": 4480160,
+                    "name": "JEEMBO",
+                    "various": false,
+                    "composer": false,
+                    "cover": {
+                      "type": "from-artist-photos",
+                      "prefix": "2759fca9.p.4480160/",
+                      "uri": "avatars.yandex.net/get-music-content/6021799/2759fca9.p.4480160/%%"
+                    },
+                    "genres": [],
+                    "disclaimers": []
+                  }
+                ],
+                "labels": [
+                  {
+                    "id": 2179708,
+                    "name": "Hella Hillz"
+                  }
+                ],
+                "available": true,
+                "availableForPremiumUsers": true,
+                "availableForOptions": [
+                  "bookmate"
+                ],
+                "availableForMobile": true,
+                "availablePartially": false,
+                "bests": [
+                  152930830,
+                  152849016,
+                  152849029
+                ],
+                "disclaimers": [
+                  "explicit",
+                  "exclamationIcon:671a23afcec5646906723a52",
+                  "descriptionText:67370c8e13b92b0a60256675"
+                ]
+              }
+            }
+          },
+          {
+            "id": "r4si8YuJ",
+            "type": "play-context",
+            "data": {
+              "client": "iphone",
+              "context": "album",
+              "contextItem": "42143119",
+              "payload": {
+                "id": 42143119,
+                "title": "captivation",
+                "metaType": "music",
+                "year": 2026,
+                "releaseDate": "2026-06-25T21:00:00+00:00",
+                "coverUri": "avatars.yandex.net/get-music-content/20322863/1ba03ff8.a.42143119-2/%%",
+                "ogImage": "avatars.yandex.net/get-music-content/20322863/1ba03ff8.a.42143119-2/%%",
+                "genre": "electronics",
+                "trackCount": 8,
+                "likesCount": 1765,
+                "recent": false,
+                "veryImportant": false,
+                "artists": [
+                  {
+                    "id": 17590207,
+                    "name": "LONOWN",
+                    "various": false,
+                    "composer": false,
+                    "cover": {
+                      "type": "from-artist-photos",
+                      "prefix": "77276d8a.p.17590207/",
+                      "uri": "avatars.yandex.net/get-music-content/13043189/77276d8a.p.17590207/%%"
+                    },
+                    "genres": [],
+                    "disclaimers": []
+                  }
+                ],
+                "labels": [
+                  {
+                    "id": 361560,
+                    "name": "Arcadia"
+                  }
+                ],
+                "available": true,
+                "availableForPremiumUsers": true,
+                "availableForOptions": [
+                  "bookmate"
+                ],
+                "availableForMobile": true,
+                "availablePartially": false,
+                "bests": [
+                  150594252,
+                  150594254
+                ],
+                "disclaimers": []
+              }
+            }
+          },
+          {
+            "id": "hYP6eW6k",
+            "type": "play-context",
+            "data": {
+              "client": "iphone",
+              "context": "album",
+              "contextItem": "43073287",
+              "payload": {
+                "id": 43073287,
+                "title": "i hate it 3",
+                "type": "single",
+                "metaType": "music",
+                "version": "",
+                "year": 2026,
+                "releaseDate": "2026-07-23T21:00:00+00:00",
+                "coverUri": "avatars.yandex.net/get-music-content/20622967/d099d6f1.a.43073287-1/%%",
+                "ogImage": "avatars.yandex.net/get-music-content/20622967/d099d6f1.a.43073287-1/%%",
+                "genre": "alternative",
+                "trackCount": 1,
+                "likesCount": 22,
+                "recent": false,
+                "veryImportant": false,
+                "artists": [
+                  {
+                    "id": 25755295,
+                    "name": "телогниет",
+                    "various": false,
+                    "composer": false,
+                    "cover": {
+                      "type": "from-artist-photos",
+                      "prefix": "a4ec5d04.p.25755295/",
+                      "uri": "avatars.yandex.net/get-music-content/20622967/a4ec5d04.p.25755295/%%"
+                    },
+                    "genres": [],
+                    "disclaimers": []
+                  },
+                  {
+                    "id": 24764536,
+                    "name": "never goodbye",
+                    "various": false,
+                    "composer": false,
+                    "cover": {
+                      "type": "from-album-cover",
+                      "prefix": "4b9e0c66.a.38356577-1",
+                      "uri": "avatars.yandex.net/get-music-content/16485602/4b9e0c66.a.38356577-1/%%"
+                    },
+                    "genres": [],
+                    "disclaimers": []
+                  }
+                ],
+                "labels": [
+                  {
+                    "id": 1421110,
+                    "name": "VHQ"
+                  }
+                ],
+                "available": true,
+                "availableForPremiumUsers": true,
+                "availableForOptions": [
+                  "bookmate"
+                ],
+                "availableForMobile": true,
+                "availablePartially": false,
+                "bests": [],
+                "disclaimers": []
+              }
+            }
+          },
+          {
+            "id": "fPuv03Xj",
+            "type": "play-context",
+            "data": {
+              "client": "iphone",
+              "context": "album",
+              "contextItem": "43116844",
+              "payload": {
+                "id": 43116844,
+                "title": "GO",
+                "type": "single",
+                "metaType": "music",
+                "contentWarning": "explicit",
+                "year": 2026,
+                "releaseDate": "2026-07-30T21:00:00+00:00",
+                "coverUri": "avatars.yandex.net/get-music-content/20013662/16123d7a.a.43116844-1/%%",
+                "ogImage": "avatars.yandex.net/get-music-content/20013662/16123d7a.a.43116844-1/%%",
+                "genre": "dance",
+                "trackCount": 1,
+                "likesCount": 846,
+                "recent": true,
+                "veryImportant": false,
+                "artists": [
+                  {
+                    "id": 9771781,
+                    "name": "BenjaminGotBenz",
+                    "various": false,
+                    "composer": false,
+                    "cover": {
+                      "type": "from-artist-photos",
+                      "prefix": "fecb33a3.p.9771781/",
+                      "uri": "avatars.yandex.net/get-music-content/16154377/fecb33a3.p.9771781/%%"
+                    },
+                    "genres": [],
+                    "disclaimers": []
+                  }
+                ],
+                "labels": [
+                  {
+                    "id": 6065460,
+                    "name": "community memory"
+                  }
+                ],
+                "available": true,
+                "availableForPremiumUsers": true,
+                "availableForOptions": [
+                  "bookmate"
+                ],
+                "availableForMobile": true,
+                "availablePartially": false,
+                "bests": [],
+                "disclaimers": [
+                  "explicit",
+                  "exclamationIcon:671a23afcec5646906723a52",
+                  "descriptionText:67370c8e13b92b0a60256675"
+                ]
+              }
+            }
+          },
+          {
+            "id": "lrcjULik",
+            "type": "play-context",
+            "data": {
+              "client": "iphone",
+              "context": "playlist",
+              "contextItem": "457553308:218068",
+              "payload": {
+                "uid": 457553308,
+                "kind": 218068,
+                "title": "Лучшее: Океан Ельзи",
+                "description": "Океан Ельзи: самые популярные треки",
+                "descriptionFormatted": "Океан Ельзи: самые популярные треки",
+                "revision": 0,
+                "snapshot": 1,
+                "visibility": "public",
+                "collective": false,
+                "created": "2018-09-10T10:52:39+00:00",
+                "modified": "2026-05-31T18:46:23+00:00",
+                "available": true,
+                "isBanner": false,
+                "isPremiere": false,
+                "idForFrom": "artist_top",
+                "owner": {
+                  "uid": 457553308,
+                  "login": "yamusic-bestsongs",
+                  "name": "Яндекс Музыка",
+                  "sex": "unknown",
+                  "verified": true
+                },
+                "trackCount": 20,
+                "cover": {
+                  "type": "pic",
+                  "uri": "avatars.yandex.net/get-music-content/176019/581f107a.p.218068/%%",
+                  "custom": false
+                },
+                "likesCount": 11272,
+                "topArtist": []
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

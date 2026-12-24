@@ -1,0 +1,243 @@
+use serde::Deserialize;
+
+use crate::endpoints::{Endpoints, fetch};
+use crate::error::Error;
+
+/// A playable stream.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StreamSource {
+    /// A direct, signed URL. It expires soon, so do not cache it.
+    pub url: String,
+    /// The codec, as the service names it: `"mp3"`, `"aac"` or `"aac-mp4"`.
+    pub codec: String,
+    /// The bitrate in kilobits per second.
+    pub bitrate_kbps: u32,
+    /// The stream's length in bytes, when the service stated one.
+    pub byte_len: Option<u64>,
+    /// Whether the service marked this stream as a preview. `None` when it did not
+    /// say. [`crate::PlaybackAccess`] is the authoritative answer.
+    pub is_preview: Option<bool>,
+}
+
+impl StreamSource {
+    /// The file extension to pass to a decoder such as Symphonia as a hint. `None` for
+    /// an unknown codec.
+    #[must_use]
+    pub fn file_extension(&self) -> Option<&'static str> {
+        file_extension(&self.codec)
+    }
+}
+
+/// `flac-mp4` and `he-aac` are left out on purpose: see [`crate::endpoints::CODECS`].
+fn file_extension(codec: &str) -> Option<&'static str> {
+    match codec {
+        "mp3" => Some("mp3"),
+        "aac-mp4" => Some("m4a"),
+        "aac" => Some("aac"),
+        _ => None,
+    }
+}
+
+/// Whether this crate may pick a stream in this codec.
+fn is_decodable(codec: &str) -> bool {
+    file_extension(codec).is_some()
+}
+
+/// Which quality to ask for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum StreamQuality {
+    /// About 192 kbps. Available without a Plus subscription.
+    #[default]
+    Standard,
+    /// The highest bitrate. Needs a Plus subscription.
+    High,
+}
+
+impl StreamQuality {
+    /// The service's name for the quality.
+    ///
+    /// Measured with `probe_what_the_service_offers`:
+    ///
+    /// | asked | offered |
+    /// | --- | --- |
+    /// | `lq` | `aac` 192 kbps |
+    /// | `nq` | `aac-mp4` 192 kbps |
+    /// | `lossless` | `aac-mp4` 256 kbps |
+    ///
+    /// `lq` has the same bitrate as `nq`, but bare `aac` has no seek table.
+    /// `lossless` does not answer with FLAC, because [`crate::endpoints::CODECS`]
+    /// leaves it out.
+    pub(crate) const fn tier(self) -> &'static str {
+        match self {
+            Self::Standard => "nq",
+            Self::High => "lossless",
+        }
+    }
+
+    /// Pick a decodable stream by bitrate: the highest for `High`, the lowest for
+    /// `Standard`.
+    fn choose(self, streams: &[DownloadInfo]) -> Option<&DownloadInfo> {
+        let decodable = streams.iter().filter(|stream| is_decodable(&stream.codec));
+
+        match self {
+            Self::High => decodable.max_by_key(|stream| stream.bitrate_in_kbps),
+            Self::Standard => decodable.min_by_key(|stream| stream.bitrate_in_kbps),
+        }
+    }
+}
+
+/// One entry of a `download-info` response.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct DownloadInfo {
+    pub(crate) codec: String,
+    pub(crate) bitrate_in_kbps: u32,
+    #[serde(default)]
+    pub(crate) preview: bool,
+    /// Where the XML that the direct link is built from is.
+    #[serde(rename = "downloadInfoUrl")]
+    link_info_url: String,
+}
+
+/// A `get-file-info` response.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct FileInfoResult {
+    pub(crate) download_info: FileInfo,
+}
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct FileInfo {
+    url: String,
+    pub(crate) codec: String,
+    pub(crate) bitrate: u32,
+    pub(crate) size: Option<u64>,
+}
+
+pub(crate) async fn fetch_download_info(
+    endpoints: &Endpoints,
+    track_id: &str,
+) -> Result<Vec<DownloadInfo>, Error> {
+    fetch(endpoints.download_info(track_id), "the download info").await
+}
+
+/// Resolve a stream URL.
+///
+/// Tries file-info first: one request, with control over quality and codec. Falls
+/// back to download-info, which is MP3 only but answers in more cases.
+/// `download_info` is that list, when the caller already has it.
+pub(crate) async fn resolve_stream(
+    endpoints: &Endpoints,
+    track_id: &str,
+    quality: StreamQuality,
+    download_info: Option<Vec<DownloadInfo>>,
+) -> Result<StreamSource, Error> {
+    let request = endpoints.file_info(track_id, quality.tier());
+
+    if let Ok(FileInfoResult {
+        download_info: file,
+    }) = fetch(request, "the file info").await
+        && !file.url.is_empty()
+    {
+        return Ok(StreamSource {
+            url: file.url,
+            codec: file.codec,
+            bitrate_kbps: file.bitrate,
+            byte_len: file.size,
+            // This endpoint does not say.
+            is_preview: None,
+        });
+    }
+
+    let streams = match download_info {
+        Some(streams) => streams,
+        None => fetch_download_info(endpoints, track_id).await?,
+    };
+
+    let chosen = quality
+        .choose(&streams)
+        .ok_or_else(|| Error::NotFound(format!("a playable stream for track {track_id}")))?;
+
+    Ok(StreamSource {
+        url: endpoints.direct_link(&chosen.link_info_url).await?,
+        codec: chosen.codec.clone(),
+        bitrate_kbps: chosen.bitrate_in_kbps,
+        byte_len: None,
+        is_preview: Some(chosen.preview),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn offered(streams: &[(&str, u32)]) -> Vec<DownloadInfo> {
+        streams
+            .iter()
+            .map(|(codec, bitrate_in_kbps)| DownloadInfo {
+                codec: (*codec).to_owned(),
+                bitrate_in_kbps: *bitrate_in_kbps,
+                preview: false,
+                link_info_url: String::new(),
+            })
+            .collect()
+    }
+
+    fn chosen_bitrate(quality: StreamQuality, streams: &[(&str, u32)]) -> Option<u32> {
+        quality
+            .choose(&offered(streams))
+            .map(|stream| stream.bitrate_in_kbps)
+    }
+
+    #[test]
+    fn high_takes_the_best_bitrate_and_standard_the_cheapest() {
+        let streams = [("mp3", 192), ("mp3", 320), ("mp3", 128)];
+
+        assert_eq!(chosen_bitrate(StreamQuality::High, &streams), Some(320));
+        assert_eq!(chosen_bitrate(StreamQuality::Standard, &streams), Some(128));
+    }
+
+    #[test]
+    fn a_stream_that_cannot_be_decoded_is_never_chosen() {
+        let streams = [("flac-mp4", 900), ("mp3", 192)];
+
+        assert_eq!(chosen_bitrate(StreamQuality::High, &streams), Some(192));
+        assert_eq!(chosen_bitrate(StreamQuality::High, &streams[..1]), None);
+        assert_eq!(chosen_bitrate(StreamQuality::High, &[]), None);
+    }
+
+    #[test]
+    fn the_two_tiers_ask_for_different_things() {
+        assert_ne!(StreamQuality::Standard.tier(), StreamQuality::High.tier());
+    }
+
+    /// If FLAC is ever asked for, the tier for `High` has to be chosen again.
+    #[test]
+    fn only_decodable_codecs_are_requested() {
+        assert!(crate::endpoints::CODECS.into_iter().all(is_decodable));
+    }
+
+    #[test]
+    fn observed_codecs_map_to_decoder_hints() {
+        let hint = |codec: &str| {
+            StreamSource {
+                url: "https://example.test/x".to_string(),
+                codec: codec.to_string(),
+                bitrate_kbps: 192,
+                byte_len: None,
+                is_preview: None,
+            }
+            .file_extension()
+        };
+
+        assert_eq!(hint("mp3"), Some("mp3"));
+        assert_eq!(hint("aac-mp4"), Some("m4a"));
+        assert_eq!(hint("aac"), Some("aac"));
+        assert_eq!(hint("opus-webm"), None);
+    }
+
+    #[test]
+    fn the_default_quality_needs_no_entitlement() {
+        assert_eq!(StreamQuality::default(), StreamQuality::Standard);
+    }
+}

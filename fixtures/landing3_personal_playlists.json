@@ -1,0 +1,103 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": {
+    "pumpkin": false,
+    "contentId": "REDACTED",
+    "blocks": [
+      {
+        "id": "qwyVjdp8",
+        "type": "personal-playlists",
+        "typeForFrom": "personal-playlists",
+        "title": "Собираем для вас",
+        "description": null,
+        "data": {
+          "isWizardPassed": true
+        },
+        "entities": [
+          {
+            "id": "kDIOy9a8",
+            "type": "personal-playlist",
+            "data": {
+              "type": "recentTracks",
+              "ready": true,
+              "notify": true,
+              "data": {
+                "available": true,
+                "collective": false,
+                "cover": {
+                  "type": "pic",
+                  "dir": "/get-music-user-playlist/27701/sm9mbrJDootdus/",
+                  "version": "1730453322475",
+                  "uri": "avatars.yandex.net/get-music-user-playlist/27701/sm9mbsY99OpXHv/%%?1730453322475",
+                  "custom": true
+                },
+                "created": "2024-10-11T11:06:45+00:00",
+                "modified": "2026-08-27T21:00:00+00:00",
+                "description": "Только новинки, подобранные по вашим предпочтениям",
+                "durationMs": 4167040,
+                "isBanner": false,
+                "isPremiere": false,
+                "kind": 186618111,
+                "ogImage": "avatars.yandex.net/get-music-user-playlist/11418140/sm9mbuTi0u3ZMK/%%",
+                "owner": {
+                  "uid": 692529388,
+                  "login": "yamusic-premiere",
+                  "name": "yamusic-premiere",
+                  "verified": true
+                },
+                "revision": 0,
+                "snapshot": 1,
+                "tags": [],
+                "title": "Премьера",
+                "trackCount": 20,
+                "uid": 692529388,
+                "visibility": "public"
+              }
+            }
+          },
+          {
+            "id": "JykesBEU",
+            "type": "personal-playlist",
+            "data": {
+              "type": "neverHeard",
+              "ready": true,
+              "notify": true,
+              "data": {
+                "available": true,
+                "collective": false,
+                "cover": {
+                  "type": "pic",
+                  "dir": "/get-music-user-playlist/11418140/sm9iyuT7nQZ00d/",
+                  "version": "1730448970240",
+                  "uri": "avatars.yandex.net/get-music-user-playlist/11300361/sm9iywbJziAOVn/%%?1730448970240",
+                  "custom": true
+                },
+                "created": "2024-10-11T12:28:34+00:00",
+                "modified": "2026-08-27T03:00:00+00:00",
+                "description": "Вы ещё не слушали эти треки, но, похоже, вам они понравятся",
+                "durationMs": 8875610,
+                "isBanner": false,
+                "isPremiere": false,
+                "kind": 163370938,
+                "ogImage": "avatars.yandex.net/get-music-user-playlist/11371754/sm9iyy2jOFTc3E/%%",
+                "owner": {
+                  "uid": 692528232,
+                  "login": "yamusic-dejavu",
+                  "name": "yamusic-dejavu",
+                  "verified": true
+                },
+                "revision": 0,
+                "snapshot": 1,
+                "tags": [],
+                "title": "Дежавю",
+                "trackCount": 30,
+                "uid": 692528232,
+                "visibility": "public"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "invocationInfo": "REDACTED",
+  "result": {
+    "id": 43481949,
+    "title": "Robotboy",
+    "type": "single",
+    "metaType": "music",
+    "year": 2026,
+    "releaseDate": "2026-08-12T00:00:00+03:00",
+    "coverUri": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%",
+    "cover": {
+      "uri": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%",
+      "color": "#6f6f6f"
+    },
+    "ogImage": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%",
+    "genre": "foreignrap",
+    "metaTagId": "5a2e4d8c29a45b51b53f189a",
+    "trackCount": 1,
+    "likesCount": 422,
+    "recent": true,
+    "veryImportant": false,
+    "artists": [
+      {
+        "id": 4155092,
+        "name": "Yung Lean",
+        "various": false,
+        "composer": false,
+        "available": true,
+        "cover": {
+          "type": "from-artist-photos",
+          "uri": "avatars.yandex.net/get-music-content/113160/10293259.p.4155092/%%",
+          "prefix": "10293259.p.4155092/"
+        },
+        "genres": [],
+        "disclaimers": [],
+        "cutoutCover": {
+          "uri": "avatars.yandex.net/get-music-content/20305588/68b5fd81.c.1059641/%%"
+        }
+      }
+    ],
+    "labels": [
+      {
+        "id": 48065,
+        "name": "Young"
+      },
+      {
+        "id": 5403513,
+        "name": "Yung Lean"
+      }
+    ],
+    "available": true,
+    "availableForPremiumUsers": true,
+    "availableForOptions": [
+      "bookmate"
+    ],
+    "availableForMobile": true,
+    "availablePartially": false,
+    "bests": [],
+    "disclaimers": [],
+    "hasTrailer": true,
+    "trailer": {
+      "available": true
+    },
+    "derivedColors": {
+      "average": "#6f6f6f",
+      "waveText": "#e0e0e0",
+      "miniPlayer": "#b7b7b7",
+      "accent": "#999999"
+    },
+    "customWave": {
+      "title": "Robotboy",
+      "animationUrl": "https://music-custom-wave-media.s3.yandex.net/base.json",
+      "header": "Моя волна по альбому",
+      "backgroundImageUrl": "avatars.mds.yandex.net/get-music-misc/28052/custom-wave-default-album-background.image/%%"
+    },
+    "sortOrder": "asc",
+    "volumes": [
+      [
+        {
+          "id": "154645470",
+          "realId": "154645470",
+          "title": "Robotboy",
+          "major": {
+            "id": 0,
+            "name": "-"
+          },
+          "available": true,
+          "availableForPremiumUsers": true,
+          "availableFullWithoutPermission": false,
+          "availableForOptions": [
+            "bookmate"
+          ],
+          "disclaimers": [],
+          "storageDir": "51327_109b74ca.36526310.1.609676",
+          "durationMs": 154830,
+          "fileSize": 0,
+          "r128": {
+            "i": -7.8,
+            "tp": -0.01
+          },
+          "fade": {
+            "inStart": 0.2,
+            "inStop": 1.5,
+            "outStart": 147.0,
+            "outStop": 149.8
+          },
+          "previewDurationMs": 30000,
+          "artists": [
+            {
+              "id": 4155092,
+              "name": "Yung Lean",
+              "various": false,
+              "composer": false,
+              "available": true,
+              "cover": {
+                "type": "from-artist-photos",
+                "uri": "avatars.yandex.net/get-music-content/113160/10293259.p.4155092/%%",
+                "prefix": "10293259.p.4155092/"
+              },
+              "genres": [],
+              "disclaimers": [],
+              "cutoutCover": {
+                "uri": "avatars.yandex.net/get-music-content/20305588/68b5fd81.c.1059641/%%"
+              }
+            }
+          ],
+          "albums": [
+            {
+              "id": 43481949,
+              "title": "Robotboy",
+              "type": "single",
+              "metaType": "music",
+              "year": 2026,
+              "releaseDate": "2026-08-12T00:00:00+03:00",
+              "coverUri": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%",
+              "cover": {
+                "uri": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%"
+              },
+              "ogImage": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%",
+              "genre": "foreignrap",
+              "trackCount": 1,
+              "likesCount": 422,
+              "recent": true,
+              "veryImportant": false,
+              "artists": [
+                {
+                  "id": 4155092,
+                  "name": "Yung Lean",
+                  "various": false,
+                  "composer": false,
+                  "available": true,
+                  "cover": {
+                    "type": "from-artist-photos",
+                    "uri": "avatars.yandex.net/get-music-content/113160/10293259.p.4155092/%%",
+                    "prefix": "10293259.p.4155092/"
+                  },
+                  "genres": [],
+                  "disclaimers": [],
+                  "cutoutCover": {
+                    "uri": "avatars.yandex.net/get-music-content/20305588/68b5fd81.c.1059641/%%"
+                  }
+                }
+              ],
+              "labels": [
+                {
+                  "id": 48065,
+                  "name": "Young"
+                },
+                {
+                  "id": 5403513,
+                  "name": "Yung Lean"
+                }
+              ],
+              "available": true,
+              "availableForPremiumUsers": true,
+              "availableForOptions": [
+                "bookmate"
+              ],
+              "availableForMobile": true,
+              "availablePartially": false,
+              "bests": [],
+              "disclaimers": [],
+              "hasTrailer": false,
+              "trackPosition": {
+                "volume": 1,
+                "index": 1
+              }
+            }
+          ],
+          "coverUri": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%",
+          "derivedColors": {
+            "average": "#999999",
+            "waveText": "#e0e0e0",
+            "miniPlayer": "#b7b7b7",
+            "accent": "#999999"
+          },
+          "ogImage": "avatars.yandex.net/get-music-content/20322863/4440ca41.a.43481949-1/%%",
+          "lyricsAvailable": false,
+          "best": false,
+          "type": "music",
+          "rememberPosition": false,
+          "trackSharingFlag": "COVER_ONLY",
+          "lyricsInfo": {
+            "hasAvailableSyncLyrics": true,
+            "hasAvailableTextLyrics": true
+          },
+          "trackSource": "OWN",
+          "specialAudioResources": [
+            "smart_preview"
+          ]
+        }
+      ]
+    ],
+    "pager": {
+      "page": 0,
+      "perPage": 1,
+      "total": 1
+    }
+  }
+}

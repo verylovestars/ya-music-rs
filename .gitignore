@@ -1,0 +1,9 @@
+/target
+Cargo.lock
+.DS_Store
+.env
+.env.*
+!.env.example
+# Raw answers from a real account, written by an ignored probe test.
+/fixtures/probe_*.json
+.ohmyrust/
