@@ -77,9 +77,15 @@ on [docs.rs](https://docs.rs/ya-music).
 
 ## Tests
 
-`cargo test` needs no network. The `#[ignore]`d tests use a real account and
-read its token from `YM_TOKEN`. `live_likes` changes the account's library and
-then restores it.
+`cargo test` needs no network. It also compiles the usage example above.
+
+The `#[ignore]`d tests need the network, and most of them a real account whose
+token is read from `YM_TOKEN`. Run them with `cargo test -- --ignored --nocapture`:
+
+- `tests/live_stream.rs`: resolves stream URLs against the real service.
+- `tests/live_likes.rs`: likes and unlikes a track, then restores the library.
+- the probes in `src/client/probes.rs`: read-only, print the shape of live
+  responses (not their content).
 
 ## License
 
