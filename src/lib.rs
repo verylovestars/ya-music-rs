@@ -45,6 +45,7 @@ mod track;
 mod tracklist;
 mod wave;
 mod wire;
+mod wizard;
 #[cfg(feature = "ynison")]
 pub mod ynison;
 
@@ -75,6 +76,10 @@ pub use token_store::{TokenStore, TokenStoreError};
 pub use track::Track;
 pub use tracklist::{PlaylistId, Tracklist, TracklistId, liked_tracks_url};
 pub use wave::{WaveBatch, WaveFeedback};
+pub use wizard::{
+    WizardArtist, WizardArtists, WizardCell, WizardEntryPoint, WizardGrowth, WizardLikes,
+    WizardPosition, WizardProgress, WizardStatus,
+};
 
 /// Compiles the README example.
 #[cfg(doctest)]

@@ -15,6 +15,7 @@ change without notice.
   pages, the chart, search suggestions.
 - Radio: My Wave, every other station, and radio sessions from any mix of seeds.
 - Personal playlists, play history, genres.
+- Artist wizard: pick favourite artists to tune the recommendations.
 - Ynison: see what plays on the account's devices, and control it (optional).
 - Playback: access level, signed stream URLs with quality selection, and
   cover URLs and images.
@@ -72,6 +73,7 @@ This crate does not include an OAuth client pair. See `.env.example`:
 | My Wave | `wave_batch`, `send_wave_feedback` |
 | Stations | `stations`, `station`, `station_batch`, `send_station_feedback`, `set_station_settings` |
 | Radio sessions | `start_radio`, `radio_batch`, `send_radio_feedback` |
+| Artist wizard | `wizard_status`, `wizard_initial_artists`, `wizard_similar_artists`, `wizard_pick_artist`, `wizard_like`, `wizard_unlike`, `wizard_close`, `wizard_finish` |
 
 Lossless files usually come encrypted. `StreamSource::key` then holds the key, and
 its `decryptor` turns the download into audio, from any byte offset:
@@ -121,8 +123,8 @@ or add `--features dotenv` before the first `--` to read `YM_TOKEN` from `.env`:
 - `tests/live_likes.rs`: likes and unlikes a track, an album and an artist, then
   restores the library.
 - `tests/live_catalog.rs`: similar tracks, suggestions, artists, stations and the
-  chart (anonymous), lyrics, lossless and a radio session, and a playlist that it
-  creates, edits and deletes.
+  chart (anonymous), lyrics, lossless, a radio session and the artist wizard's grid,
+  and a playlist that it creates, edits and deletes.
 - `tests/live_ynison.rs`: reads the Ynison session and controls nothing. Needs
   `--features ynison`.
 - the probes in `src/client/probes.rs`: read-only, print the shape of live

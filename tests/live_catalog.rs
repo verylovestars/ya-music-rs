@@ -6,7 +6,7 @@
 
 use ya_music::{
     AccessToken, Account, Client, LyricsFormat, PlaylistVisibility, SearchScope, StationDiversity,
-    StationId, StationSettings, StreamQuality, WaveFeedback,
+    StationId, StationSettings, StreamQuality, WaveFeedback, WizardCell, WizardGrowth,
 };
 
 /// "Clint Eastwood" by Gorillaz.
@@ -249,4 +249,48 @@ async fn the_chart_is_in_order() {
             !artists.is_empty() && artists.iter().all(|artist| artist.id.is_some())
         }));
     }
+}
+
+/// Picks nothing, so the account's recommendations stay as they are.
+#[tokio::test]
+#[ignore = "needs the network and a token in YM_TOKEN"]
+async fn the_wizard_offers_artists() {
+    let Some((client, _)) = authenticated().await else {
+        println!("skipped: YM_TOKEN is not set");
+        return;
+    };
+
+    let status = client.wizard_status(None).await.expect("the status");
+    println!("wizard: {status:?}");
+
+    let growth = WizardGrowth::Vertical;
+    let first = client
+        .wizard_initial_artists(None, 3, 3, growth)
+        .await
+        .expect("the first grid");
+    println!(
+        "first grid: {} artists, {} genres, progress {:?}",
+        first.artists.len(),
+        first.genres.len(),
+        first.likes.progress
+    );
+    assert!(!first.artists.is_empty());
+
+    let grid: Vec<WizardCell> = first
+        .artists
+        .iter()
+        .filter_map(|offered| {
+            Some(WizardCell {
+                artist_id: Some(offered.artist.id),
+                position: offered.position?,
+            })
+        })
+        .collect();
+    assert!(!grid.is_empty(), "no artist has a position");
+
+    let similar = client
+        .wizard_similar_artists(&grid, None, growth)
+        .await
+        .expect("similar artists");
+    println!("similar: {} artists", similar.artists.len());
 }

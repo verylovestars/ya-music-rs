@@ -117,6 +117,10 @@ impl Endpoints {
         self.http.post(format!("{API_URL}{path}"))
     }
 
+    pub(crate) fn put(&self, path: &str) -> RequestBuilder {
+        self.http.put(format!("{API_URL}{path}"))
+    }
+
     pub(crate) fn account_status(&self) -> RequestBuilder {
         self.get("account/status")
     }
@@ -314,6 +318,44 @@ impl Endpoints {
 
     pub(crate) fn radio_session_feedback(&self, id: &str) -> RequestBuilder {
         self.post(&format!("rotor/session/{}/feedback", escape(id)))
+    }
+
+    pub(crate) fn wizard_status(&self, entry_point: Option<&str>) -> RequestBuilder {
+        match entry_point {
+            Some(entry_point) => self.get(&format!(
+                "wizard3/is-need-to-pass?entryPoint={}",
+                escape(entry_point)
+            )),
+            None => self.get("wizard3/is-need-to-pass"),
+        }
+    }
+
+    pub(crate) fn wizard_initial_artists(&self) -> RequestBuilder {
+        self.post("wizard3/initial-artists")
+    }
+
+    pub(crate) fn wizard_similar_artists(&self) -> RequestBuilder {
+        self.post("wizard3/similar-artists")
+    }
+
+    pub(crate) fn wizard_similar_artists_by_tap(&self) -> RequestBuilder {
+        self.post("wizard3/similar-artists-by-tap")
+    }
+
+    pub(crate) fn set_wizard_like(&self, toggle: Toggle) -> RequestBuilder {
+        self.post(match toggle {
+            Toggle::Add => "wizard3/like",
+            Toggle::Remove => "wizard3/unlike",
+        })
+    }
+
+    pub(crate) fn wizard_close(&self) -> RequestBuilder {
+        self.put("wizard3/close")
+    }
+
+    /// Changes the account, although it is a GET.
+    pub(crate) fn wizard_finish(&self) -> RequestBuilder {
+        self.get("wizard3/finish")
     }
 
     pub(crate) fn download_info(&self, id: &str) -> RequestBuilder {
@@ -704,6 +746,42 @@ mod tests {
             sent(endpoints().radio_session_tracks("../x")),
             "POST rotor/session/..%2Fx/tracks"
         );
+    }
+
+    #[test]
+    fn the_wizard_has_its_own_paths_and_methods() {
+        let endpoints = endpoints();
+
+        assert_eq!(
+            sent(endpoints.wizard_status(None)),
+            "GET wizard3/is-need-to-pass"
+        );
+        assert_eq!(
+            sent(endpoints.wizard_status(Some("RELOGIN"))),
+            "GET wizard3/is-need-to-pass?entryPoint=RELOGIN"
+        );
+        assert_eq!(
+            sent(endpoints.wizard_initial_artists()),
+            "POST wizard3/initial-artists"
+        );
+        assert_eq!(
+            sent(endpoints.wizard_similar_artists()),
+            "POST wizard3/similar-artists"
+        );
+        assert_eq!(
+            sent(endpoints.wizard_similar_artists_by_tap()),
+            "POST wizard3/similar-artists-by-tap"
+        );
+        assert_eq!(
+            sent(endpoints.set_wizard_like(Toggle::Add)),
+            "POST wizard3/like"
+        );
+        assert_eq!(
+            sent(endpoints.set_wizard_like(Toggle::Remove)),
+            "POST wizard3/unlike"
+        );
+        assert_eq!(sent(endpoints.wizard_close()), "PUT wizard3/close");
+        assert_eq!(sent(endpoints.wizard_finish()), "GET wizard3/finish");
     }
 
     #[test]

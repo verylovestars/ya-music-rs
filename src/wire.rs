@@ -34,6 +34,15 @@ impl<T> Envelope<T> {
         self.result
             .ok_or_else(|| Error::MalformedResponse(format!("{subject} answered with no result")))
     }
+
+    /// Success, or the error the service reported. For requests that may succeed
+    /// with no result.
+    pub(crate) fn into_acknowledgement(self) -> Result<(), Error> {
+        match self.error {
+            Some(error) => Err(Error::from_service_name(&error.name)),
+            None => Ok(()),
+        }
+    }
 }
 
 /// A `landing3` response, whose entities carry a `T`.
@@ -209,6 +218,23 @@ mod tests {
         assert!(
             matches!(&error, Error::MalformedResponse(message) if message.contains("landing feed"))
         );
+    }
+
+    #[test]
+    fn an_acknowledgement_needs_no_result_but_reports_an_error() {
+        let read = |body| {
+            serde_json::from_str::<Envelope<serde::de::IgnoredAny>>(body)
+                .expect("readable")
+                .into_acknowledgement()
+        };
+
+        assert!(read(r#"{"invocationInfo":{}}"#).is_ok());
+        assert!(read(r#"{"result":null}"#).is_ok());
+        assert!(read(r#"{"result":"ok"}"#).is_ok());
+        assert!(matches!(
+            read(r#"{"error":{"name":"session-expired"}}"#),
+            Err(Error::SessionExpired)
+        ));
     }
 
     #[test]

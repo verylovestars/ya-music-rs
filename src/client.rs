@@ -511,6 +511,7 @@ mod catalog;
 mod library;
 mod playlists;
 mod radio;
+mod wizard;
 
 pub use catalog::ARTIST_PAGE_SIZE;
 pub use playlists::PlaylistVisibility;
