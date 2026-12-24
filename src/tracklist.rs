@@ -6,7 +6,9 @@ use std::time::Duration;
 use serde::Deserialize;
 
 use crate::track::{Track, WireTrack};
-use crate::wire::{WireArtist, WireCover, WireOwner, join_artist_names, non_blank};
+use crate::wire::{
+    WireArtist, WireCover, WireOwner, id_as_number, id_as_string, join_artist_names, non_blank,
+};
 
 const WEB_URL: &str = "https://music.yandex.ru";
 
@@ -132,12 +134,46 @@ pub(crate) struct PlaylistWithTracks {
     track_count: Option<u64>,
     duration_ms: Option<u64>,
     likes_count: Option<u64>,
+    revision: Option<u64>,
     tracks: Vec<PlaylistItem>,
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct PlaylistItem {
+    #[serde(default, deserialize_with = "id_as_string")]
+    id: Option<String>,
+    #[serde(default, deserialize_with = "id_as_number")]
+    album_id: Option<u64>,
     track: Option<WireTrack>,
+}
+
+/// A track's place in a playlist, as an edit names it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PlaylistEntry {
+    pub(crate) track_id: String,
+    pub(crate) album_id: Option<u64>,
+}
+
+impl PlaylistEntry {
+    /// How an edit spells the entry.
+    pub(crate) fn to_json(&self) -> serde_json::Value {
+        match self.album_id {
+            Some(album_id) => {
+                serde_json::json!({ "id": self.track_id, "albumId": album_id.to_string() })
+            }
+            None => serde_json::json!({ "id": self.track_id }),
+        }
+    }
+}
+
+/// What an edit to a playlist has to know about it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PlaylistState {
+    pub(crate) revision: u64,
+    /// Every entry in order, including unreadable tracks, so positions match the
+    /// service's.
+    pub(crate) entries: Vec<Option<PlaylistEntry>>,
 }
 
 /// An `albums/{id}/with-tracks` response.
@@ -155,6 +191,29 @@ pub(crate) struct AlbumWithTracks {
 }
 
 impl PlaylistWithTracks {
+    /// `None` when the service sent no revision.
+    pub(crate) fn state(&self) -> Option<PlaylistState> {
+        Some(PlaylistState {
+            revision: self.revision?,
+            entries: self
+                .tracks
+                .iter()
+                .map(|item| {
+                    let track = item.track.as_ref().and_then(WireTrack::to_track);
+                    let track_id = item
+                        .id
+                        .clone()
+                        .or_else(|| track.as_ref().map(|track| track.id.clone()))?;
+                    let album_id = item
+                        .album_id
+                        .or_else(|| track.as_ref().and_then(|track| track.album_id));
+
+                    Some(PlaylistEntry { track_id, album_id })
+                })
+                .collect(),
+        })
+    }
+
     pub(crate) fn into_tracklist(self, id: PlaylistId) -> Tracklist {
         Tracklist {
             id: id.into(),

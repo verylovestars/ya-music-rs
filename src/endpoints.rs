@@ -26,8 +26,12 @@ const CLIENT_ID: &str = "YandexMusicAndroid/24023621";
 const MY_WAVE_STATION: &str = "user:onyourwave";
 
 /// The codecs to ask for: MP3 and AAC in MP4, which common decoders can read. FLAC
-/// and HE-AAC are left out.
-pub(crate) const CODECS: [&str; 2] = ["mp3", "aac-mp4"];
+/// and HE-AAC are left out, unless lossless is asked for.
+pub(crate) const CODECS: &[&str] = &["mp3", "aac-mp4"];
+
+/// The codecs to ask for when lossless is wanted. FLAC comes first, so the service
+/// prefers it.
+pub(crate) const LOSSLESS_CODECS: &[&str] = &["flac", "flac-mp4", "mp3", "aac-mp4"];
 
 // The two keys are the same in every Yandex Music client. They sign requests and do
 // not identify a user.
@@ -88,7 +92,10 @@ pub(crate) struct Endpoints {
 }
 
 impl Endpoints {
-    pub(crate) fn new(token: Option<&AccessToken>) -> Result<Self, Error> {
+    pub(crate) fn new(
+        token: Option<&AccessToken>,
+        proxy: Option<reqwest::Proxy>,
+    ) -> Result<Self, Error> {
         let mut headers = client_headers();
 
         if let Some(token) = token {
@@ -99,7 +106,7 @@ impl Endpoints {
         }
 
         Ok(Self {
-            http: build_http_client(headers)?,
+            http: build_http_client_with(headers, proxy)?,
         })
     }
 
@@ -259,13 +266,74 @@ impl Endpoints {
     }
 
     /// Ask for a direct stream URL. `tier` is the service's name for a quality.
-    pub(crate) fn file_info(&self, id: &str, tier: &str) -> RequestBuilder {
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs();
+    pub(crate) fn file_info(&self, id: &str, tier: &str, codecs: &[&str]) -> RequestBuilder {
+        self.http.get(file_info_url(id, tier, codecs, unix_now()))
+    }
 
-        self.http.get(file_info_url(id, tier, now))
+    /// Where a track's lyrics are. Signed like `get-file-info`.
+    pub(crate) fn lyrics(&self, id: &str, format: &str) -> RequestBuilder {
+        self.http.get(lyrics_url(id, format, unix_now()))
+    }
+
+    pub(crate) fn similar_tracks(&self, id: &str) -> RequestBuilder {
+        self.get(&format!("tracks/{}/similar", escape(id)))
+    }
+
+    pub(crate) fn search_suggest(&self, part: &str) -> RequestBuilder {
+        self.get(&format!("search/suggest?part={}", escape(part)))
+    }
+
+    pub(crate) fn artist_tracks(&self, id: u64, page: u32, page_size: u32) -> RequestBuilder {
+        self.get(&format!(
+            "artists/{id}/tracks?page={page}&page-size={page_size}"
+        ))
+    }
+
+    pub(crate) fn artist_albums(&self, id: u64, page: u32, page_size: u32) -> RequestBuilder {
+        self.get(&format!(
+            "artists/{id}/direct-albums?page={page}&page-size={page_size}&sort-by=year"
+        ))
+    }
+
+    pub(crate) fn rename_playlist(&self, id: PlaylistId, title: &str) -> RequestBuilder {
+        self.post(&format!(
+            "users/{}/playlists/{}/name",
+            id.owner_uid, id.kind
+        ))
+        .form(&[("value", title)])
+    }
+
+    pub(crate) fn playlist_visibility(&self, id: PlaylistId, value: &str) -> RequestBuilder {
+        self.post(&format!(
+            "users/{}/playlists/{}/visibility",
+            id.owner_uid, id.kind
+        ))
+        .form(&[("value", value)])
+    }
+
+    pub(crate) fn delete_playlist(&self, id: PlaylistId) -> RequestBuilder {
+        self.post(&format!(
+            "users/{}/playlists/{}/delete",
+            id.owner_uid, id.kind
+        ))
+    }
+
+    /// Apply one edit to a playlist. `revision` is the revision the edit is based on:
+    /// the service rejects an edit to a playlist that changed since.
+    pub(crate) fn change_playlist(
+        &self,
+        id: PlaylistId,
+        revision: u64,
+        diff: &Value,
+    ) -> RequestBuilder {
+        self.post(&format!(
+            "users/{}/playlists/{}/change-relative",
+            id.owner_uid, id.kind
+        ))
+        .form(&[
+            ("diff", diff.to_string()),
+            ("revision", revision.to_string()),
+        ])
     }
 
     /// Turn a `downloadInfoUrl` into a direct stream URL.
@@ -286,11 +354,60 @@ impl Endpoints {
 
 /// Build an HTTP client that gives up on a dead connection.
 pub(crate) fn build_http_client(headers: HeaderMap) -> Result<reqwest::Client, Error> {
-    Ok(reqwest::Client::builder()
+    build_http_client_with(headers, None)
+}
+
+/// [`build_http_client`], routed through `proxy` when given.
+fn build_http_client_with(
+    headers: HeaderMap,
+    proxy: Option<reqwest::Proxy>,
+) -> Result<reqwest::Client, Error> {
+    let mut builder = reqwest::Client::builder()
         .default_headers(headers)
         .connect_timeout(CONNECT_TIMEOUT)
-        .read_timeout(READ_TIMEOUT)
-        .build()?)
+        .read_timeout(READ_TIMEOUT);
+    if let Some(proxy) = proxy {
+        builder = builder.proxy(proxy);
+    }
+
+    Ok(builder.build()?)
+}
+
+fn unix_now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs()
+}
+
+/// HMAC-SHA256 of `data` with the request-signing key, in base64.
+fn sign(data: &str, padded: bool) -> String {
+    let mut mac = Hmac::<Sha256>::new_from_slice(FILE_INFO_KEY.as_bytes())
+        // ohmyrust:allow PROD_UNWRAP reason="HMAC-SHA256 accepts keys of any length, new_from_slice cannot fail"
+        .expect("HMAC accepts a key of any length");
+    mac.update(data.as_bytes());
+    let bytes = mac.finalize().into_bytes();
+
+    if padded {
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    } else {
+        STANDARD_NO_PAD.encode(bytes)
+    }
+}
+
+fn lyrics_url(id: &str, format: &str, timestamp: u64) -> Url {
+    let sign = sign(&format!("{id}{timestamp}"), true);
+
+    Url::parse_with_params(
+        &format!("{API_URL}tracks/{}/lyrics", escape(id)),
+        [
+            ("format", format),
+            ("timeStamp", timestamp.to_string().as_str()),
+            ("sign", &sign),
+        ],
+    )
+    // ohmyrust:allow PROD_UNWRAP reason="API_URL is a valid constant and the id is escaped, parsing cannot fail"
+    .expect("the base URL is valid")
 }
 
 /// Escape a value for a URL path or query, so that `/`, `&` or `#` in it does not
@@ -351,14 +468,13 @@ fn join(ids: &[u64]) -> String {
         .join(",")
 }
 
-fn file_info_url(id: &str, tier: &str, timestamp: u64) -> Url {
+fn file_info_url(id: &str, tier: &str, codecs: &[&str], timestamp: u64) -> Url {
     const TRANSPORT: &str = "raw";
 
-    let mut mac = Hmac::<Sha256>::new_from_slice(FILE_INFO_KEY.as_bytes())
-        // ohmyrust:allow PROD_UNWRAP reason="HMAC-SHA256 accepts keys of any length, new_from_slice cannot fail"
-        .expect("HMAC accepts a key of any length");
-    mac.update(format!("{timestamp}{id}{tier}{}{TRANSPORT}", CODECS.concat()).as_bytes());
-    let sign = STANDARD_NO_PAD.encode(mac.finalize().into_bytes());
+    let sign = sign(
+        &format!("{timestamp}{id}{tier}{}{TRANSPORT}", codecs.concat()),
+        false,
+    );
 
     Url::parse_with_params(
         &format!("{API_URL}get-file-info"),
@@ -366,7 +482,7 @@ fn file_info_url(id: &str, tier: &str, timestamp: u64) -> Url {
             ("ts", timestamp.to_string().as_str()),
             ("trackId", id),
             ("quality", tier),
-            ("codecs", &CODECS.join(",")),
+            ("codecs", &codecs.join(",")),
             ("transports", TRANSPORT),
             ("sign", &sign),
         ],
@@ -418,7 +534,7 @@ mod tests {
     }
 
     fn endpoints() -> Endpoints {
-        Endpoints::new(None).expect("built")
+        Endpoints::new(None, None).expect("built")
     }
 
     #[test]
@@ -514,7 +630,7 @@ mod tests {
     #[test]
     fn a_token_that_is_no_header_value_is_refused() {
         assert!(matches!(
-            Endpoints::new(Some(&AccessToken::new("a\nb"))),
+            Endpoints::new(Some(&AccessToken::new("a\nb")), None),
             Err(Error::InvalidCredentials)
         ));
     }
@@ -522,7 +638,7 @@ mod tests {
     #[test]
     fn the_file_info_request_is_signed() {
         assert_eq!(
-            file_info_url("99887766", "lossless", 1_798_122_748).as_str(),
+            file_info_url("99887766", "lossless", CODECS, 1_798_122_748).as_str(),
             "https://api.music.yandex.net/get-file-info?ts=1798122748&trackId=99887766&quality=lossless&codecs=mp3%2Caac-mp4&transports=raw&sign=4BgyvHAXFXacsZDZLpJTmsarfl%2BngtCXglcEjE39Dao"
         );
     }

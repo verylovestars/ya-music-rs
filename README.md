@@ -9,7 +9,9 @@ change without notice.
 - Search by section and page, with correct escaping of the query.
 - Track lookup, single or batched.
 - Library: like and dislike tracks, like albums and playlists, read artists,
-  albums and playlists, create playlists.
+  albums and playlists, create and edit playlists.
+- Catalog: lyrics, similar tracks, artist track and album pages, search
+  suggestions.
 - My Wave batches and feedback, personal playlists, play history, genres.
 - Playback: access level, signed stream URLs with quality selection, and
   cover URLs and images.
@@ -56,13 +58,16 @@ This crate does not include an OAuth client pair. See `.env.example`:
 | Area | `Client` methods |
 | --- | --- |
 | Account | `account` |
-| Tracks | `track`, `tracks` |
-| Search | `search` (pages `0..=LAST_SEARCH_PAGE`) |
-| Playback | `playback`, `playback_access`, `stream_source` |
+| Tracks | `track`, `tracks`, `similar_tracks`, `lyrics` (plain or LRC) |
+| Search | `search` (pages `0..=LAST_SEARCH_PAGE`), `search_suggestions` |
+| Playback | `playback`, `playback_access`, `stream_source` (`StreamQuality::Lossless` for FLAC) |
 | Likes | `likes_snapshot`, `liked_track_ids`, `disliked_track_ids`, `like_track`, `unlike_track`, `dislike_track`, `undislike_track`, `like_album`, `unlike_album`, `like_playlist`, `unlike_playlist` |
-| Catalog | `artists`, `albums`, `playlists`, `own_playlists`, `create_playlist` |
+| Catalog | `artists`, `artist_tracks`, `artist_albums`, `albums`, `playlists`, `own_playlists` |
+| Playlist editing | `create_playlist`, `rename_playlist`, `set_playlist_visibility`, `delete_playlist`, `add_playlist_tracks`, `insert_playlist_tracks`, `remove_playlist_tracks` |
 | Discovery | `personal_playlists`, `recent_tracklists`, `tracklist`, `genres` |
 | My Wave | `wave_batch`, `send_wave_feedback` |
+
+`Client::builder()` sets a token and a `Proxy`.
 
 Free functions: `cover_url`, `fetch_cover`, `liked_tracks_url`. Full docs are
 on [docs.rs](https://docs.rs/ya-music).
@@ -84,6 +89,9 @@ token is read from `YM_TOKEN`. Run them with `cargo test -- --ignored --nocaptur
 
 - `tests/live_stream.rs`: resolves stream URLs against the real service.
 - `tests/live_likes.rs`: likes and unlikes a track, then restores the library.
+- `tests/live_catalog.rs`: similar tracks, suggestions and artist pages
+  (anonymous), lyrics and lossless, and a playlist that it creates, edits and
+  deletes.
 - the probes in `src/client/probes.rs`: read-only, print the shape of live
   responses (not their content).
 

@@ -22,6 +22,7 @@
 
 mod account;
 mod auth;
+mod catalog;
 mod client;
 mod config;
 mod cover;
@@ -45,7 +46,8 @@ mod wire;
 
 pub use account::Account;
 pub use auth::{DeviceFlow, DeviceGrant, GrantStatus};
-pub use client::Client;
+pub use catalog::{Lyrics, LyricsFormat, Page};
+pub use client::{ARTIST_PAGE_SIZE, Client, ClientBuilder, PlaylistVisibility};
 pub use config::{Config, DEFAULT_DEVICE_NAME};
 pub use cover::{CoverSize, cover_url, fetch_cover};
 pub use error::{Error, SignInFailure};
@@ -54,6 +56,7 @@ pub use library::{Album, Artist, LikesSnapshot, Playlist};
 pub use personal::PersonalPlaylist;
 pub use playback::{Playback, PlaybackAccess};
 pub use recent::RecentTracklist;
+pub use reqwest::Proxy;
 pub use runtime::run_on_runtime;
 pub use search::{LAST_SEARCH_PAGE, SearchPage, SearchScope};
 pub use stream::{StreamQuality, StreamSource};

@@ -215,6 +215,7 @@ pub(crate) struct WirePlaylist {
     track_count: Option<u64>,
     cover: Option<WireCover>,
     owner: Option<WireOwner>,
+    pub(crate) revision: Option<u64>,
 }
 
 impl Playlist {

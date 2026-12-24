@@ -70,21 +70,19 @@ pub struct Client {
 impl Client {
     /// A client with no token.
     pub fn anonymous() -> Result<Self, Error> {
-        Ok(Self {
-            endpoints: Endpoints::new(None)?,
-            auth: Auth::Anonymous,
-        })
+        Self::builder().build()
     }
 
     /// A client carrying a token. The token is not validated here: call
     /// [`Client::account`] for that.
     pub fn authenticated(token: &AccessToken) -> Result<Self, Error> {
-        Ok(Self {
-            endpoints: Endpoints::new(Some(token))?,
-            auth: Auth::Account {
-                uid: Arc::default(),
-            },
-        })
+        Self::builder().token(token.clone()).build()
+    }
+
+    /// A builder, for a client with a proxy.
+    #[must_use]
+    pub fn builder() -> ClientBuilder {
+        ClientBuilder::default()
     }
 
     /// Whether this client carries a token. Says nothing about its validity.
@@ -447,6 +445,62 @@ impl Client {
     }
 }
 
+/// Builds a [`Client`] with settings beyond a token.
+///
+/// ```no_run
+/// # fn example() -> Result<(), ya_music::Error> {
+/// let client = ya_music::Client::builder()
+///     .proxy(ya_music::Proxy::all("socks5h://127.0.0.1:1080")?)
+///     .build()?;
+/// # Ok(())
+/// # }
+/// ```
+#[derive(Default)]
+#[must_use]
+pub struct ClientBuilder {
+    token: Option<AccessToken>,
+    proxy: Option<reqwest::Proxy>,
+}
+
+impl ClientBuilder {
+    /// Carry this token. Without one the client is anonymous.
+    pub fn token(mut self, token: AccessToken) -> Self {
+        self.token = Some(token);
+        self
+    }
+
+    /// Send every request through this proxy.
+    pub fn proxy(mut self, proxy: reqwest::Proxy) -> Self {
+        self.proxy = Some(proxy);
+        self
+    }
+
+    /// Build the client.
+    pub fn build(self) -> Result<Client, Error> {
+        let auth = if self.token.is_some() {
+            Auth::Account {
+                uid: Arc::default(),
+            }
+        } else {
+            Auth::Anonymous
+        };
+
+        Ok(Client {
+            endpoints: Endpoints::new(self.token.as_ref(), self.proxy)?,
+            auth,
+        })
+    }
+}
+
+impl fmt::Debug for ClientBuilder {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ClientBuilder")
+            .field("token", &self.token.as_ref().map(|_| "<redacted>"))
+            .field("proxy", &self.proxy.is_some())
+            .finish()
+    }
+}
+
 /// What several requests found, and the first error among them.
 struct PartialResults<T> {
     found: Vec<T>,
@@ -491,7 +545,12 @@ impl fmt::Debug for Client {
     }
 }
 
+mod catalog;
 mod library;
+mod playlists;
+
+pub use catalog::ARTIST_PAGE_SIZE;
+pub use playlists::PlaylistVisibility;
 
 #[cfg(test)]
 mod probes;

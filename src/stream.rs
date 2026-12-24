@@ -28,12 +28,15 @@ impl StreamSource {
     }
 }
 
-/// `flac-mp4` and `he-aac` are left out on purpose: see [`crate::endpoints::CODECS`].
+/// FLAC is asked for only by [`StreamQuality::Lossless`]. `he-aac` is never asked
+/// for.
 fn file_extension(codec: &str) -> Option<&'static str> {
     match codec {
         "mp3" => Some("mp3"),
         "aac-mp4" => Some("m4a"),
         "aac" => Some("aac"),
+        "flac" => Some("flac"),
+        "flac-mp4" => Some("mp4"),
         _ => None,
     }
 }
@@ -49,8 +52,11 @@ pub enum StreamQuality {
     /// About 192 kbps. Available without a Plus subscription.
     #[default]
     Standard,
-    /// The highest bitrate. Needs a Plus subscription.
+    /// The highest lossy bitrate. Needs a Plus subscription.
     High,
+    /// FLAC when the track has it, else the highest lossy bitrate. Needs a Plus
+    /// subscription. The decoder must read FLAC, plain or in MP4.
+    Lossless,
 }
 
 impl StreamQuality {
@@ -70,17 +76,28 @@ impl StreamQuality {
     pub(crate) const fn tier(self) -> &'static str {
         match self {
             Self::Standard => "nq",
-            Self::High => "lossless",
+            Self::High | Self::Lossless => "lossless",
+        }
+    }
+
+    /// The codecs to ask the service for.
+    pub(crate) const fn codecs(self) -> &'static [&'static str] {
+        match self {
+            Self::Standard | Self::High => crate::endpoints::CODECS,
+            Self::Lossless => crate::endpoints::LOSSLESS_CODECS,
         }
     }
 
     /// Pick a decodable stream by bitrate: the highest for `High`, the lowest for
     /// `Standard`.
     fn choose(self, streams: &[DownloadInfo]) -> Option<&DownloadInfo> {
-        let decodable = streams.iter().filter(|stream| is_decodable(&stream.codec));
+        let allows_flac = matches!(self, Self::Lossless);
+        let decodable = streams.iter().filter(|stream| {
+            is_decodable(&stream.codec) && (allows_flac || !stream.codec.starts_with("flac"))
+        });
 
         match self {
-            Self::High => decodable.max_by_key(|stream| stream.bitrate_in_kbps),
+            Self::High | Self::Lossless => decodable.max_by_key(|stream| stream.bitrate_in_kbps),
             Self::Standard => decodable.min_by_key(|stream| stream.bitrate_in_kbps),
         }
     }
@@ -132,7 +149,7 @@ pub(crate) async fn resolve_stream(
     quality: StreamQuality,
     download_info: Option<Vec<DownloadInfo>>,
 ) -> Result<StreamSource, Error> {
-    let request = endpoints.file_info(track_id, quality.tier());
+    let request = endpoints.file_info(track_id, quality.tier(), quality.codecs());
 
     if let Ok(FileInfoResult {
         download_info: file,
@@ -199,7 +216,7 @@ mod tests {
 
     #[test]
     fn a_stream_that_cannot_be_decoded_is_never_chosen() {
-        let streams = [("flac-mp4", 900), ("mp3", 192)];
+        let streams = [("opus-webm", 900), ("mp3", 192)];
 
         assert_eq!(chosen_bitrate(StreamQuality::High, &streams), Some(192));
         assert_eq!(chosen_bitrate(StreamQuality::High, &streams[..1]), None);
@@ -207,14 +224,36 @@ mod tests {
     }
 
     #[test]
+    fn flac_is_chosen_only_for_lossless() {
+        let streams = [("flac", 900), ("mp3", 320)];
+
+        assert_eq!(chosen_bitrate(StreamQuality::Lossless, &streams), Some(900));
+        assert_eq!(chosen_bitrate(StreamQuality::High, &streams), Some(320));
+    }
+
+    #[test]
     fn the_two_tiers_ask_for_different_things() {
         assert_ne!(StreamQuality::Standard.tier(), StreamQuality::High.tier());
     }
 
-    /// If FLAC is ever asked for, the tier for `High` has to be chosen again.
     #[test]
-    fn only_decodable_codecs_are_requested() {
-        assert!(crate::endpoints::CODECS.into_iter().all(is_decodable));
+    fn only_codecs_with_a_decoder_hint_are_requested() {
+        for quality in [
+            StreamQuality::Standard,
+            StreamQuality::High,
+            StreamQuality::Lossless,
+        ] {
+            assert!(quality.codecs().iter().copied().all(is_decodable));
+        }
+    }
+
+    #[test]
+    fn only_lossless_asks_for_flac() {
+        let asks_flac = |quality: StreamQuality| quality.codecs().contains(&"flac");
+
+        assert!(asks_flac(StreamQuality::Lossless));
+        assert!(!asks_flac(StreamQuality::High));
+        assert!(!asks_flac(StreamQuality::Standard));
     }
 
     #[test]
