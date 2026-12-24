@@ -132,12 +132,20 @@ pub struct Artist {
 
 /// An artist as `artists` and most other answers send it.
 #[derive(Debug, Default, Deserialize)]
-#[serde(default)]
+#[serde(rename_all = "camelCase", default)]
 pub(crate) struct WireArtistDetail {
     #[serde(default, deserialize_with = "id_as_number")]
     id: Option<u64>,
     name: Option<String>,
     cover: Option<WireCover>,
+    pub(crate) genres: Vec<String>,
+    pub(crate) likes_count: Option<u64>,
+    pub(crate) description: Option<WireDescription>,
+}
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct WireDescription {
+    pub(crate) text: Option<String>,
 }
 
 impl Artist {
@@ -420,6 +428,7 @@ mod tests {
             id: Some(42),
             name: Some("  ".to_string()),
             cover: None,
+            ..WireArtistDetail::default()
         };
 
         assert_eq!(Artist::from_wire(&artist), None);

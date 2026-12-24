@@ -349,6 +349,21 @@ impl Endpoints {
         ))
     }
 
+    pub(crate) fn similar_artists(&self, id: u64) -> RequestBuilder {
+        self.get(&format!("artists/{id}/similar"))
+    }
+
+    pub(crate) fn artist_overview(&self, id: u64) -> RequestBuilder {
+        self.get(&format!("artists/{id}/brief-info"))
+    }
+
+    pub(crate) fn chart(&self, region: Option<&str>) -> RequestBuilder {
+        match region {
+            Some(region) => self.get(&format!("landing3/chart/{}", escape(region))),
+            None => self.get("landing3/chart"),
+        }
+    }
+
     pub(crate) fn rename_playlist(&self, id: PlaylistId, title: &str) -> RequestBuilder {
         self.post(&format!(
             "users/{}/playlists/{}/name",
@@ -675,6 +690,15 @@ mod tests {
         assert_eq!(
             sent(endpoints().radio_session_tracks("../x")),
             "POST rotor/session/..%2Fx/tracks"
+        );
+    }
+
+    #[test]
+    fn a_chart_is_local_unless_a_region_is_named() {
+        assert_eq!(sent(endpoints().chart(None)), "GET landing3/chart");
+        assert_eq!(
+            sent(endpoints().chart(Some("a/b"))),
+            "GET landing3/chart/a%2Fb"
         );
     }
 

@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::library::{Album, Playlist, WireAlbum, WirePlaylist};
+use crate::library::{Album, Artist, Playlist, WireAlbum, WireArtistDetail, WirePlaylist};
 use crate::track::{Track, WireTrack};
 
 /// What to search for.
@@ -10,6 +10,8 @@ pub enum SearchScope {
     All,
     /// Tracks only.
     Tracks,
+    /// Artists only.
+    Artists,
     /// Albums only.
     Albums,
     /// Playlists only.
@@ -22,6 +24,7 @@ impl SearchScope {
         match self {
             Self::All => "all",
             Self::Tracks => "track",
+            Self::Artists => "artist",
             Self::Albums => "album",
             Self::Playlists => "playlist",
         }
@@ -37,6 +40,8 @@ impl SearchScope {
 pub struct SearchPage {
     /// The tracks found.
     pub tracks: Vec<Track>,
+    /// The artists found.
+    pub artists: Vec<Artist>,
     /// The albums found.
     pub albums: Vec<Album>,
     /// The playlists found.
@@ -60,6 +65,7 @@ const ASSUMED_PER_PAGE: u32 = 20;
 #[derive(Debug, Deserialize)]
 pub(crate) struct SearchResults {
     tracks: Option<SearchSection<WireTrack>>,
+    artists: Option<SearchSection<WireArtistDetail>>,
     albums: Option<SearchSection<WireAlbum>>,
     playlists: Option<SearchSection<WirePlaylist>>,
 }
@@ -88,6 +94,7 @@ impl SearchResults {
     pub(crate) fn into_page(self, scope: SearchScope, page: u32) -> SearchPage {
         let mut found = SearchPage {
             tracks: Vec::new(),
+            artists: Vec::new(),
             albums: Vec::new(),
             playlists: Vec::new(),
             page,
@@ -98,6 +105,10 @@ impl SearchResults {
             SearchScope::All | SearchScope::Tracks => {
                 (found.per_page, found.tracks) =
                     SearchSection::read(self.tracks, WireTrack::to_titled_track);
+            }
+            SearchScope::Artists => {
+                (found.per_page, found.artists) =
+                    SearchSection::read(self.artists, Artist::from_wire);
             }
             SearchScope::Albums => {
                 (found.per_page, found.albums) = SearchSection::read(self.albums, Album::from_wire);
@@ -116,7 +127,7 @@ impl SearchPage {
     /// How many results this page holds, of any kind.
     #[must_use]
     pub const fn len(&self) -> usize {
-        self.tracks.len() + self.albums.len() + self.playlists.len()
+        self.tracks.len() + self.artists.len() + self.albums.len() + self.playlists.len()
     }
 
     /// Whether the page holds no results.
@@ -183,6 +194,7 @@ mod tests {
     fn a_scope_reads_only_its_own_section() {
         let body = r#"{
             "tracks":{"perPage":20,"results":[{"id":"1","title":"Трек"}]},
+            "artists":{"perPage":10,"results":[{"id":3,"name":"Каста"}]},
             "albums":{"perPage":10,"results":[
                 {"id":2,"title":"Пыль","artists":[{"name":"Aigel"}]}
             ]},
@@ -195,6 +207,10 @@ mod tests {
             let tracks = page(scope, 0, body);
             assert_eq!((tracks.len(), tracks.tracks.len()), (1, 1));
         }
+
+        let artists = page(SearchScope::Artists, 0, body);
+        assert_eq!(artists.len(), 1);
+        assert_eq!(artists.artists[0].name, "Каста");
 
         let albums = page(SearchScope::Albums, 0, body);
         assert_eq!(albums.len(), 1);

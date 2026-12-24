@@ -5,8 +5,8 @@
 //! with `cargo test --test live_catalog -- --ignored --nocapture`.
 
 use ya_music::{
-    AccessToken, Account, Client, LyricsFormat, PlaylistVisibility, StationDiversity, StationId,
-    StationSettings, StreamQuality, WaveFeedback,
+    AccessToken, Account, Client, LyricsFormat, PlaylistVisibility, SearchScope, StationDiversity,
+    StationId, StationSettings, StreamQuality, WaveFeedback,
 };
 
 /// "Clint Eastwood" by Gorillaz.
@@ -203,4 +203,45 @@ async fn a_radio_session_continues_without_repeats() {
         .expect("a batch");
     println!("first {} next {}", played.len(), next.tracks.len());
     assert!(next.tracks.iter().all(|track| !played.contains(&track.id)));
+}
+
+#[tokio::test]
+#[ignore = "needs the network"]
+async fn an_artist_is_found_and_described() {
+    let client = Client::anonymous().expect("client");
+
+    let found = client
+        .search("Каста", SearchScope::Artists, 0)
+        .await
+        .expect("search");
+    let kasta = found.artists.first().expect("an artist");
+    println!("{kasta:?}");
+    assert_eq!(kasta.id, 41126);
+
+    let overview = client.artist_overview(kasta.id).await.expect("overview");
+    assert_eq!(overview.artist, *kasta);
+    assert!(!overview.popular_tracks.is_empty());
+    assert!(!overview.albums.is_empty());
+    assert!(overview.monthly_listeners.is_some());
+
+    let similar = client.similar_artists(kasta.id).await.expect("similar");
+    println!("similar: {}", similar.len());
+    assert!(similar.len() >= overview.similar_artists.len());
+
+    let unknown = client.artist_overview(99_999_999).await;
+    println!("unknown: {unknown:?}");
+    assert!(unknown.is_err());
+}
+
+#[tokio::test]
+#[ignore = "needs the network"]
+async fn the_chart_is_in_order() {
+    let client = Client::anonymous().expect("client");
+
+    for region in [None, Some("world"), Some("russia")] {
+        let chart = client.chart(region).await.expect("chart");
+        println!("{region:?}: {} entries, {:?}", chart.len(), chart.first());
+        assert!(chart.len() > 50);
+        assert!(chart.is_sorted_by_key(|entry| entry.position));
+    }
 }

@@ -47,7 +47,7 @@ mod wire;
 
 pub use account::Account;
 pub use auth::{DeviceFlow, DeviceGrant, GrantStatus};
-pub use catalog::{Lyrics, LyricsFormat, Page};
+pub use catalog::{ArtistOverview, ChartEntry, ChartMovement, Lyrics, LyricsFormat, Page};
 pub use client::{ARTIST_PAGE_SIZE, Client, ClientBuilder, PlaylistVisibility};
 pub use config::{Config, DEFAULT_DEVICE_NAME};
 pub use cover::{CoverSize, cover_url, fetch_cover};

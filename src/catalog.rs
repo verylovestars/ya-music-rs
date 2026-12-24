@@ -1,9 +1,10 @@
-//! Lyrics, similar tracks, artist pages and search suggestions.
+//! Lyrics, similar tracks, artist pages, the chart and search suggestions.
 
 use serde::Deserialize;
 
-use crate::library::{Album, WireAlbum};
+use crate::library::{Album, Artist, WireAlbum, WireArtistDetail};
 use crate::track::{Track, WireTrack};
+use crate::wire::non_blank;
 
 /// How lyrics are written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -150,9 +151,250 @@ impl ArtistAlbums {
     }
 }
 
+/// An `artists/{id}/similar` response.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct SimilarArtists {
+    similar_artists: Vec<WireArtistDetail>,
+}
+
+impl SimilarArtists {
+    pub(crate) fn into_artists(self) -> Vec<Artist> {
+        self.similar_artists
+            .iter()
+            .filter_map(Artist::from_wire)
+            .collect()
+    }
+}
+
+/// What an artist's page shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArtistOverview {
+    /// The artist.
+    pub artist: Artist,
+    /// The genre ids, for example `rusrap`. [`crate::Client::genres`] has the titles.
+    pub genre_ids: Vec<String>,
+    /// About the artist, when the service has a text.
+    pub description: Option<String>,
+    /// How many accounts like the artist.
+    pub likes: Option<u64>,
+    /// How many listeners the artist had in the last month.
+    pub monthly_listeners: Option<u64>,
+    /// The most popular tracks. [`crate::Client::artist_tracks`] has all of them.
+    pub popular_tracks: Vec<Track>,
+    /// Some of the artist's own albums. [`crate::Client::artist_albums`] has all of
+    /// them.
+    pub albums: Vec<Album>,
+    /// Some of the other albums the artist appears on.
+    pub appears_on: Vec<Album>,
+    /// Some similar artists. [`crate::Client::similar_artists`] has more.
+    pub similar_artists: Vec<Artist>,
+}
+
+/// An `artists/{id}/brief-info` response.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct ArtistInfo {
+    artist: WireArtistDetail,
+    stats: Option<ArtistStats>,
+    popular_tracks: Vec<WireTrack>,
+    albums: Vec<WireAlbum>,
+    also_albums: Vec<WireAlbum>,
+    similar_artists: Vec<WireArtistDetail>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+struct ArtistStats {
+    last_month_listeners: Option<u64>,
+}
+
+impl ArtistInfo {
+    /// `None` when the artist has no id or name, as for an unknown id.
+    pub(crate) fn into_overview(self) -> Option<ArtistOverview> {
+        let albums = |albums: &[WireAlbum]| albums.iter().filter_map(Album::from_wire).collect();
+
+        Some(ArtistOverview {
+            artist: Artist::from_wire(&self.artist)?,
+            description: self
+                .artist
+                .description
+                .as_ref()
+                .and_then(|description| non_blank(description.text.as_deref())),
+            likes: self.artist.likes_count,
+            genre_ids: self.artist.genres,
+            monthly_listeners: self.stats.and_then(|stats| stats.last_month_listeners),
+            popular_tracks: self
+                .popular_tracks
+                .iter()
+                .filter_map(WireTrack::to_titled_track)
+                .collect(),
+            albums: albums(&self.albums),
+            appears_on: albums(&self.also_albums),
+            similar_artists: self
+                .similar_artists
+                .iter()
+                .filter_map(Artist::from_wire)
+                .collect(),
+        })
+    }
+}
+
+/// How a chart entry moved since the last chart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ChartMovement {
+    /// It rose by this many places.
+    Up(u32),
+    /// It fell by this many places.
+    Down(u32),
+    /// It kept its place, or the service did not say.
+    Same,
+    /// It was not in the last chart.
+    New,
+}
+
+/// One place in the chart.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChartEntry {
+    /// The place, starting at 1.
+    pub position: u32,
+    /// How it moved.
+    pub movement: ChartMovement,
+    /// How many listeners the track had, when the service said.
+    pub listeners: Option<u64>,
+    /// The track.
+    pub track: Track,
+}
+
+/// A `landing3/chart` response.
+#[derive(Debug, Deserialize)]
+pub(crate) struct ChartResult {
+    chart: ChartPlaylist,
+}
+
+#[derive(Debug, Deserialize)]
+struct ChartPlaylist {
+    #[serde(default)]
+    tracks: Vec<ChartItem>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ChartItem {
+    track: Option<WireTrack>,
+    chart: Option<ChartPlace>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ChartPlace {
+    position: u32,
+    progress: Option<String>,
+    listeners: Option<u64>,
+    /// Negative for an entry that fell.
+    #[serde(default)]
+    shift: i64,
+}
+
+impl ChartPlace {
+    fn movement(&self) -> ChartMovement {
+        let places = u32::try_from(self.shift.unsigned_abs()).unwrap_or(u32::MAX);
+        match self.progress.as_deref() {
+            Some("up") => ChartMovement::Up(places),
+            Some("down") => ChartMovement::Down(places),
+            Some("new") => ChartMovement::New,
+            _ => ChartMovement::Same,
+        }
+    }
+}
+
+impl ChartResult {
+    pub(crate) fn into_entries(self) -> Vec<ChartEntry> {
+        self.chart
+            .tracks
+            .iter()
+            .filter_map(|item| {
+                let place = item.chart.as_ref()?;
+
+                Some(ChartEntry {
+                    position: place.position,
+                    movement: place.movement(),
+                    listeners: place.listeners,
+                    track: item.track.as_ref()?.to_titled_track()?,
+                })
+            })
+            .collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_overview_reads_every_section() {
+        let body = r#"{"artist":{"id":"3","name":"Каста","genres":["rusrap"],"likesCount":5,
+                "description":{"text":"Группа"}},
+            "stats":{"lastMonthListeners":7},
+            "popularTracks":[{"id":1,"title":"A"},{"id":2}],
+            "albums":[{"id":10,"title":"Own"}],"alsoAlbums":[{"id":11,"title":"Other"}],
+            "similarArtists":[{"id":4,"name":"Ноггано"},{"name":"no id"}]}"#;
+        let overview = serde_json::from_str::<ArtistInfo>(body)
+            .expect("decodes")
+            .into_overview()
+            .expect("an artist");
+
+        assert_eq!(overview.artist.id, 3);
+        assert_eq!(overview.genre_ids, ["rusrap"]);
+        assert_eq!(overview.description.as_deref(), Some("Группа"));
+        assert_eq!(
+            (overview.likes, overview.monthly_listeners),
+            (Some(5), Some(7))
+        );
+        assert_eq!(overview.popular_tracks.len(), 1);
+        assert_eq!(overview.albums[0].id, 10);
+        assert_eq!(overview.appears_on[0].id, 11);
+        assert_eq!(overview.similar_artists.len(), 1);
+    }
+
+    #[test]
+    fn an_unknown_artist_has_no_overview() {
+        let info: ArtistInfo =
+            serde_json::from_str(r#"{"artist":{"id":"9","error":"not-found"}}"#).expect("decodes");
+
+        assert!(info.into_overview().is_none());
+    }
+
+    #[test]
+    fn a_chart_entry_needs_a_track_and_a_place() {
+        let entry = |id: u32, chart: &str| {
+            format!(r#"{{"track":{{"id":{id},"title":"T"}},"chart":{chart}}}"#)
+        };
+        let body = format!(
+            r#"{{"chart":{{"tracks":[{},{},{},{},{{"id":5}}]}}}}"#,
+            entry(
+                1,
+                r#"{"position":1,"progress":"up","shift":2,"listeners":594}"#
+            ),
+            entry(2, r#"{"position":2,"progress":"down","shift":-3}"#),
+            entry(3, r#"{"position":3,"progress":"new","shift":0}"#),
+            entry(4, r#"{"position":4,"progress":"same"}"#),
+        );
+        let entries = serde_json::from_str::<ChartResult>(&body)
+            .expect("decodes")
+            .into_entries();
+
+        let movements: Vec<_> = entries.iter().map(|entry| entry.movement).collect();
+        assert_eq!(
+            movements,
+            [
+                ChartMovement::Up(2),
+                ChartMovement::Down(3),
+                ChartMovement::New,
+                ChartMovement::Same
+            ]
+        );
+        assert_eq!(entries[0].listeners, Some(594));
+    }
 
     #[test]
     fn similar_tracks_skip_the_unreadable() {
