@@ -55,7 +55,7 @@ pub use config::{Config, DEFAULT_DEVICE_NAME};
 pub use cover::{CoverSize, cover_url, fetch_cover};
 pub use error::{Error, SignInFailure};
 pub use genre::Genre;
-pub use library::{Album, Artist, LikesSnapshot, Playlist};
+pub use library::{Album, Artist, ArtistRef, LikesSnapshot, Playlist};
 pub use personal::PersonalPlaylist;
 pub use playback::{Playback, PlaybackAccess};
 pub use recent::RecentTracklist;

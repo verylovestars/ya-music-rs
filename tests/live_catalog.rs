@@ -243,5 +243,10 @@ async fn the_chart_is_in_order() {
         println!("{region:?}: {} entries, {:?}", chart.len(), chart.first());
         assert!(chart.len() > 50);
         assert!(chart.is_sorted_by_key(|entry| entry.position));
+        assert!(chart.iter().all(|entry| entry.track.album_title.is_some()));
+        assert!(chart.iter().all(|entry| {
+            let artists = &entry.track.artist_refs;
+            !artists.is_empty() && artists.iter().all(|artist| artist.id.is_some())
+        }));
     }
 }

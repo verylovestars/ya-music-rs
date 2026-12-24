@@ -6,7 +6,9 @@ use chrono::{DateTime, Utc};
 use serde::Deserialize;
 
 use crate::tracklist::PlaylistId;
-use crate::wire::{WireArtist, WireCover, WireOwner, id_as_number, join_artist_names, non_blank};
+use crate::wire::{
+    WireArtist, WireCover, WireOwner, artist_refs, id_as_number, join_artist_names, non_blank,
+};
 
 /// What the account likes, as ids.
 ///
@@ -119,6 +121,16 @@ struct LikedTrack {
     timestamp: DateTime<Utc>,
 }
 
+/// An artist as a track or an album credits them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArtistRef {
+    /// The artist's id. `None` when the artist has no page, as for some uploaded
+    /// tracks.
+    pub id: Option<u64>,
+    /// The artist's name.
+    pub name: String,
+}
+
 /// An artist.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Artist {
@@ -168,6 +180,8 @@ pub struct Album {
     pub title: String,
     /// The artists' names, joined with commas. Empty when the service named none.
     pub artists: String,
+    /// The same artists one by one, with their ids.
+    pub artist_refs: Vec<ArtistRef>,
     /// The unresolved cover path. Resolve it with [`crate::cover_url`].
     pub cover_uri: Option<String>,
 }
@@ -190,6 +204,7 @@ impl Album {
             id: album.id?,
             title: non_blank(album.title.as_deref())?,
             artists: join_artist_names(&album.artists).unwrap_or_default(),
+            artist_refs: artist_refs(&album.artists),
             cover_uri: non_blank(album.cover_uri.as_deref()),
         })
     }
@@ -562,6 +577,19 @@ mod tests {
             "Aigel, Мукка"
         );
         assert_eq!(artists(r#"[{"name":""},{}]"#), "");
+    }
+
+    #[test]
+    fn each_artist_of_an_album_keeps_its_id() {
+        let body = r#"{"id":1,"title":"a","artists":[
+            {"id":"7","name":"Aigel"},{"id":8,"name":" "},{"id":0,"name":"Гость"},{"name":"Мукка"}]}"#;
+        let refs = album(body).expect("a readable album").artist_refs;
+
+        let refs: Vec<_> = refs
+            .iter()
+            .map(|artist| (artist.id, artist.name.as_str()))
+            .collect();
+        assert_eq!(refs, [(Some(7), "Aigel"), (None, "Гость"), (None, "Мукка")]);
     }
 
     #[test]

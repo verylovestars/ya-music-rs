@@ -705,9 +705,11 @@ mod tests {
             id: id.to_string(),
             title: format!("track {id}"),
             artists: String::new(),
+            artist_refs: Vec::new(),
             cover_uri: None,
             duration: None,
             album_id: None,
+            album_title: None,
             genre_id: None,
         };
 

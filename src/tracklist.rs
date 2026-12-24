@@ -5,9 +5,11 @@ use std::time::Duration;
 
 use serde::Deserialize;
 
+use crate::library::ArtistRef;
 use crate::track::{Track, WireTrack};
 use crate::wire::{
-    WireArtist, WireCover, WireOwner, id_as_number, id_as_string, join_artist_names, non_blank,
+    WireArtist, WireCover, WireOwner, artist_refs, id_as_number, id_as_string, join_artist_names,
+    non_blank,
 };
 
 const WEB_URL: &str = "https://music.yandex.ru";
@@ -106,6 +108,8 @@ pub struct Tracklist {
     pub title: String,
     /// A playlist's owner, or an album's artists.
     pub subtitle: Option<String>,
+    /// An album's artists one by one, with their ids. Empty for a playlist.
+    pub artist_refs: Vec<ArtistRef>,
     /// The description, when there is one.
     pub description: Option<String>,
     /// The unresolved cover path. Resolve it with [`crate::cover_url`].
@@ -219,6 +223,7 @@ impl PlaylistWithTracks {
             id: id.into(),
             title: non_blank(self.title.as_deref()).unwrap_or_default(),
             subtitle: self.owner.as_ref().and_then(WireOwner::best_name),
+            artist_refs: Vec::new(),
             description: non_blank(self.description.as_deref()),
             cover_uri: self.cover.as_ref().and_then(WireCover::first_uri),
             track_count: self.track_count,
@@ -247,6 +252,7 @@ impl AlbumWithTracks {
             id: TracklistId::Album(id),
             title: non_blank(self.title.as_deref()).unwrap_or_default(),
             subtitle: join_artist_names(&self.artists),
+            artist_refs: artist_refs(&self.artists),
             description: None,
             cover_uri: non_blank(self.cover_uri.as_deref()),
             track_count: self.track_count,
@@ -355,6 +361,11 @@ mod tests {
         assert_eq!(tracklist.track_count, Some(162));
         assert_eq!(tracklist.tracks.len(), 3);
         assert_eq!(tracklist.tracks[0].id, "364729");
+        for track in &tracklist.tracks {
+            assert!(track.artist_refs.iter().all(|artist| artist.id.is_some()));
+            assert!(!track.artist_refs.is_empty());
+            assert!(track.album_title.is_some());
+        }
     }
 
     #[test]
@@ -368,6 +379,13 @@ mod tests {
 
         assert_eq!(tracklist.id, TracklistId::Album(43_481_949));
         assert!(!tracklist.tracks.is_empty());
+        assert!(!tracklist.artist_refs.is_empty());
+        assert!(
+            tracklist
+                .artist_refs
+                .iter()
+                .all(|artist| artist.id.is_some())
+        );
     }
 
     #[test]

@@ -6,6 +6,7 @@
 use serde::{Deserialize, Deserializer};
 
 use crate::error::Error;
+use crate::library::ArtistRef;
 
 /// The `{ result, error }` envelope around every response.
 ///
@@ -64,6 +65,8 @@ impl<T> Landing<T> {
 
 #[derive(Debug, Default, Deserialize)]
 pub(crate) struct WireArtist {
+    #[serde(default, deserialize_with = "id_as_number")]
+    pub(crate) id: Option<u64>,
     pub(crate) name: Option<String>,
 }
 
@@ -75,6 +78,20 @@ pub(crate) fn join_artist_names(artists: &[WireArtist]) -> Option<String> {
         .collect();
 
     (!names.is_empty()).then(|| names.join(", "))
+}
+
+/// Each artist with a readable name, in order.
+pub(crate) fn artist_refs(artists: &[WireArtist]) -> Vec<ArtistRef> {
+    artists
+        .iter()
+        .filter_map(|artist| {
+            Some(ArtistRef {
+                // The service writes 0 for an artist that has no page.
+                id: artist.id.filter(|id| *id > 0),
+                name: non_blank(artist.name.as_deref())?,
+            })
+        })
+        .collect()
 }
 
 /// A playlist's owner.

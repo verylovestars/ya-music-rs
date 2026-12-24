@@ -95,6 +95,7 @@ mod tests {
             cover_uri: Some("avatars.yandex.net/get-music-content/a/%%".to_string()),
             artists: vec![WireArtist {
                 name: Some("Yung Lean".to_string()),
+                ..WireArtist::default()
             }],
             ..PlayContextPayload::default()
         }
@@ -166,12 +167,15 @@ mod tests {
             artists: vec![
                 WireArtist {
                     name: Some("телогниет".to_string()),
+                    ..WireArtist::default()
                 },
                 WireArtist {
                     name: Some("  ".to_string()),
+                    ..WireArtist::default()
                 },
                 WireArtist {
                     name: Some("never goodbye".to_string()),
+                    ..WireArtist::default()
                 },
             ],
             ..album_payload()
