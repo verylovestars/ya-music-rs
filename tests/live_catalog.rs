@@ -4,14 +4,26 @@
 //! Ignored by default: needs the network, and some tests a token in `YM_TOKEN`. Run
 //! with `cargo test --test live_catalog -- --ignored --nocapture`.
 
-use ya_music::{AccessToken, Client, LyricsFormat, PlaylistVisibility, StreamQuality};
+use ya_music::{AccessToken, Account, Client, LyricsFormat, PlaylistVisibility, StreamQuality};
 
 /// "Clint Eastwood" by Gorillaz.
 const TRACK: &str = "20599729";
 
-fn authenticated() -> Option<Client> {
-    let token = std::env::var("YM_TOKEN").map(AccessToken::new).ok()?;
-    Client::authenticated(&token).ok()
+/// `None` when `YM_TOKEN` is not set. Panics when it is set but does not sign in, so
+/// that a bad token does not pass for a signed-out session.
+async fn authenticated() -> Option<(Client, Account)> {
+    let token = std::env::var("YM_TOKEN").ok()?;
+    let token = AccessToken::new(token.trim());
+    assert!(!token.is_blank(), "YM_TOKEN is set but empty");
+
+    let client = Client::authenticated(&token).expect("a token builds a client");
+    let account = client.account().await.expect("YM_TOKEN is accepted");
+    assert!(
+        account.label().is_some(),
+        "the service treats YM_TOKEN as signed out"
+    );
+
+    Some((client, account))
 }
 
 #[tokio::test]
@@ -51,14 +63,18 @@ async fn an_artist_has_pages_of_tracks_and_albums() {
 #[tokio::test]
 #[ignore = "needs the network and a token in YM_TOKEN"]
 async fn lyrics_come_in_both_formats() {
-    let Some(client) = authenticated() else {
+    let Some((client, _)) = authenticated().await else {
         println!("skipped: YM_TOKEN is not set");
         return;
     };
 
     for format in [LyricsFormat::Text, LyricsFormat::Lrc] {
         let lyrics = client.lyrics(TRACK, format).await.expect("lyrics");
-        println!("{format:?}: {} bytes, writers {:?}", lyrics.text.len(), lyrics.writers);
+        println!(
+            "{format:?}: {} bytes, writers {:?}",
+            lyrics.text.len(),
+            lyrics.writers
+        );
         assert!(!lyrics.text.is_empty());
     }
 }
@@ -66,7 +82,7 @@ async fn lyrics_come_in_both_formats() {
 #[tokio::test]
 #[ignore = "needs the network and a token in YM_TOKEN"]
 async fn lossless_resolves_a_stream() {
-    let Some(client) = authenticated() else {
+    let Some((client, account)) = authenticated().await else {
         println!("skipped: YM_TOKEN is not set");
         return;
     };
@@ -75,19 +91,24 @@ async fn lossless_resolves_a_stream() {
         .stream_source(TRACK, StreamQuality::Lossless)
         .await
         .expect("a stream");
-    println!("codec={} bitrate={}", stream.codec, stream.bitrate_kbps);
+    println!(
+        "plus={} codec={} bitrate={}",
+        account.has_plus, stream.codec, stream.bitrate_kbps
+    );
     assert!(stream.file_extension().is_some());
+    if account.has_plus {
+        assert!(stream.codec.starts_with("flac"), "got {}", stream.codec);
+    }
 }
 
 /// Creates a playlist, edits it, and deletes it.
 #[tokio::test]
 #[ignore = "needs the network and a token in YM_TOKEN; writes to the account"]
 async fn a_playlist_can_be_edited_and_deleted() {
-    let Some(client) = authenticated() else {
+    let Some((client, _)) = authenticated().await else {
         println!("skipped: YM_TOKEN is not set");
         return;
     };
-    client.account().await.expect("account");
 
     let created = client
         .create_playlist("ya-music live test")
