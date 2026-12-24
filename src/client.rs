@@ -23,7 +23,6 @@ use crate::stream::{StreamQuality, StreamSource, resolve_stream};
 use crate::token::AccessToken;
 use crate::track::{Track, WireTrack};
 use crate::tracklist::{AlbumWithTracks, PlaylistId, PlaylistWithTracks, Tracklist, TracklistId};
-use crate::wave::{StationTracks, WaveBatch, WaveFeedback};
 use crate::wire::Landing;
 
 /// The largest artist id the service accepts.
@@ -406,35 +405,6 @@ impl Client {
 
         Ok(flatten(&genres))
     }
-
-    /// One batch of "Моя волна", continuing after `last_track_id` when given.
-    ///
-    /// `last_track_id` is the last track the listener already has.
-    pub async fn wave_batch(&self, last_track_id: Option<&str>) -> Result<WaveBatch, Error> {
-        self.require_token()?;
-
-        let request = self.endpoints.wave_tracks(last_track_id);
-        let station: StationTracks = self.fetch(request, "the wave").await?;
-
-        Ok(station.into_batch())
-    }
-
-    /// Tell the service what the listener did in "Моя волна".
-    pub async fn send_wave_feedback(&self, feedback: &WaveFeedback) -> Result<(), Error> {
-        self.require_token()?;
-
-        let request = self
-            .endpoints
-            .wave_feedback(feedback.batch_id())
-            .json(&feedback.to_body(chrono::Utc::now()));
-
-        run_on_runtime(async move {
-            request.send().await?.error_for_status()?;
-
-            Ok(())
-        })
-        .await?
-    }
 }
 
 /// Builds a [`Client`] with settings beyond a token.
@@ -540,6 +510,7 @@ impl fmt::Debug for Client {
 mod catalog;
 mod library;
 mod playlists;
+mod radio;
 
 pub use catalog::ARTIST_PAGE_SIZE;
 pub use playlists::PlaylistVisibility;

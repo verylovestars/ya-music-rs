@@ -35,6 +35,7 @@ mod playback;
 mod recent;
 mod runtime;
 mod search;
+mod station;
 mod stream;
 mod token;
 #[cfg(feature = "keyring")]
@@ -59,6 +60,10 @@ pub use recent::RecentTracklist;
 pub use reqwest::Proxy;
 pub use runtime::run_on_runtime;
 pub use search::{LAST_SEARCH_PAGE, SearchPage, SearchScope};
+pub use station::{
+    RadioSession, Station, StationDiversity, StationId, StationLanguage, StationMood,
+    StationSettings,
+};
 pub use stream::{StreamQuality, StreamSource};
 pub use token::AccessToken;
 #[cfg(feature = "keyring")]

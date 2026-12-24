@@ -4,7 +4,10 @@
 //! Ignored by default: needs the network, and some tests a token in `YM_TOKEN`. Run
 //! with `cargo test --test live_catalog -- --ignored --nocapture`.
 
-use ya_music::{AccessToken, Account, Client, LyricsFormat, PlaylistVisibility, StreamQuality};
+use ya_music::{
+    AccessToken, Account, Client, LyricsFormat, PlaylistVisibility, StationDiversity, StationId,
+    StationSettings, StreamQuality, WaveFeedback,
+};
 
 /// "Clint Eastwood" by Gorillaz.
 const TRACK: &str = "20599729";
@@ -151,4 +154,53 @@ async fn a_playlist_can_be_edited_and_deleted() {
 
     client.delete_playlist(id).await.expect("deleted");
     result.expect("edits succeed");
+}
+
+#[tokio::test]
+#[ignore = "needs the network"]
+async fn stations_are_listed_without_a_token() {
+    let client = Client::anonymous().expect("client");
+
+    let stations = client.stations().await.expect("stations");
+    println!("stations: {}", stations.len());
+    assert!(stations.len() > 100);
+
+    let rock = StationId::genre("rock");
+    let station = client.station(&rock).await.expect("the station");
+    println!("{station:?}");
+    assert_eq!(station.id, rock);
+}
+
+/// Starts a session and reports the start, but plays nothing.
+#[tokio::test]
+#[ignore = "needs the network and a token in YM_TOKEN"]
+async fn a_radio_session_continues_without_repeats() {
+    let Some((client, _)) = authenticated().await else {
+        println!("skipped: YM_TOKEN is not set");
+        return;
+    };
+
+    let mut seeds = vec![StationId::genre("rock")];
+    seeds.extend(
+        StationSettings {
+            diversity: StationDiversity::Discover,
+            ..StationSettings::default()
+        }
+        .seeds(),
+    );
+    let session = client.start_radio(&seeds).await.expect("a session");
+    assert!(!session.batch.tracks.is_empty());
+
+    client
+        .send_radio_feedback(&session.id, &WaveFeedback::WaveStarted)
+        .await
+        .expect("feedback");
+
+    let played: Vec<String> = session.batch.tracks.into_iter().map(|t| t.id).collect();
+    let next = client
+        .radio_batch(&session.id, &played)
+        .await
+        .expect("a batch");
+    println!("first {} next {}", played.len(), next.tracks.len());
+    assert!(next.tracks.iter().all(|track| !played.contains(&track.id)));
 }

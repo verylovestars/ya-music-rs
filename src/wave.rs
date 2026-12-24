@@ -1,4 +1,4 @@
-//! "Моя волна" batches and feedback.
+//! Batches and feedback of "Моя волна", other stations and radio sessions.
 
 use std::time::Duration;
 
@@ -6,9 +6,10 @@ use chrono::{DateTime, SecondsFormat, Utc};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::station::StationId;
 use crate::track::{Track, WireTrack};
 
-/// One batch of "Моя волна".
+/// One batch of "Моя волна", another station or a radio session.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WaveBatch {
     /// The id to send back with feedback on these tracks.
@@ -43,10 +44,11 @@ impl StationTracks {
     }
 }
 
-/// Something the listener did in "Моя волна".
+/// Something the listener did in "Моя волна", on another station or in a radio
+/// session.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WaveFeedback {
-    /// "Моя волна" was started.
+    /// The station or session was started.
     WaveStarted,
     /// A track began to play.
     TrackStarted {
@@ -76,7 +78,16 @@ pub enum WaveFeedback {
 }
 
 /// Where in the app "Моя волна" was started.
-const ORIGIN: &str = "desktop-home-rotor-wave";
+const MY_WAVE_ORIGIN: &str = "desktop-home-rotor-wave";
+
+/// Where in the app a station was started.
+fn origin(station: &StationId) -> String {
+    if *station == StationId::my_wave() {
+        MY_WAVE_ORIGIN.to_owned()
+    } else {
+        format!("desktop-radio-{}-{}", station.kind, station.tag)
+    }
+}
 
 impl WaveFeedback {
     pub(crate) fn batch_id(&self) -> Option<&str> {
@@ -88,14 +99,32 @@ impl WaveFeedback {
         }
     }
 
-    /// The JSON body to send, with `now` as its timestamp.
-    pub(crate) fn to_body(&self, now: DateTime<Utc>) -> Value {
+    /// The JSON body to send for a station, with `now` as its timestamp.
+    pub(crate) fn to_body(&self, station: &StationId, now: DateTime<Utc>) -> Value {
+        let mut body = self.to_event(now);
+        if matches!(self, Self::WaveStarted) {
+            body["from"] = origin(station).into();
+        }
+
+        body
+    }
+
+    /// The JSON body to send for a radio session, which names the batch in the body.
+    pub(crate) fn to_session_body(&self, now: DateTime<Utc>) -> Value {
+        let mut body = json!({ "event": self.to_event(now) });
+        if let Some(batch_id) = self.batch_id() {
+            body["batchId"] = batch_id.into();
+        }
+
+        body
+    }
+
+    fn to_event(&self, now: DateTime<Utc>) -> Value {
         let timestamp = now.to_rfc3339_opts(SecondsFormat::Millis, true);
         match self {
             Self::WaveStarted => json!({
                 "type": "radioStarted",
                 "timestamp": timestamp,
-                "from": ORIGIN,
             }),
             Self::TrackStarted { track_id, .. } => json!({
                 "type": "trackStarted",
@@ -136,7 +165,7 @@ mod tests {
             batch_id: "b".into(),
             played: Duration::from_millis(12_500),
         }
-        .to_body(now);
+        .to_body(&StationId::my_wave(), now);
 
         assert_eq!(body["type"], "skip");
         assert_eq!(body["trackId"], "42");
@@ -147,5 +176,36 @@ mod tests {
     #[test]
     fn starting_the_wave_has_no_batch() {
         assert_eq!(WaveFeedback::WaveStarted.batch_id(), None);
+    }
+
+    #[test]
+    fn a_start_names_its_origin() {
+        let from = |station| WaveFeedback::WaveStarted.to_body(&station, Utc::now())["from"].take();
+
+        assert_eq!(from(StationId::my_wave()), "desktop-home-rotor-wave");
+        assert_eq!(from(StationId::genre("rock")), "desktop-radio-genre-rock");
+    }
+
+    #[test]
+    fn a_session_body_wraps_the_event_and_names_the_batch() {
+        let now = DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        let started = WaveFeedback::TrackStarted {
+            track_id: "42".into(),
+            batch_id: "b".into(),
+        };
+
+        assert_eq!(
+            started.to_session_body(now),
+            json!({
+                "event": {
+                    "type": "trackStarted",
+                    "timestamp": "2026-01-01T00:00:00.000Z",
+                    "trackId": "42",
+                },
+                "batchId": "b",
+            })
+        );
     }
 }

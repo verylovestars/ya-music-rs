@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 use sha2::Sha256;
 
 use crate::error::Error;
+use crate::station::StationId;
 use crate::token::AccessToken;
 use crate::tracklist::PlaylistId;
 use crate::wire::Envelope;
@@ -21,9 +22,6 @@ const API_URL: &str = "https://api.music.yandex.net/";
 
 /// The client the service is told it is talking to.
 const CLIENT_ID: &str = "YandexMusicAndroid/24023621";
-
-/// The station id of "Моя волна".
-const MY_WAVE_STATION: &str = "user:onyourwave";
 
 /// The codecs to ask for: MP3 and AAC in MP4, which common decoders can read. FLAC
 /// and HE-AAC are left out, unless lossless is asked for.
@@ -265,8 +263,20 @@ impl Endpoints {
         self.get("genres")
     }
 
-    pub(crate) fn wave_tracks(&self, last_track_id: Option<&str>) -> RequestBuilder {
-        let mut path = format!("rotor/station/{MY_WAVE_STATION}/tracks?settings2=true");
+    pub(crate) fn stations(&self) -> RequestBuilder {
+        self.get("rotor/stations/list")
+    }
+
+    pub(crate) fn station(&self, id: &StationId) -> RequestBuilder {
+        self.get(&station_path(id, "info"))
+    }
+
+    pub(crate) fn station_tracks(
+        &self,
+        id: &StationId,
+        last_track_id: Option<&str>,
+    ) -> RequestBuilder {
+        let mut path = station_path(id, "tracks?settings2=true");
         if let Some(id) = last_track_id {
             path.push_str("&queue=");
             path.push_str(&escape(id));
@@ -275,14 +285,34 @@ impl Endpoints {
         self.get(&path)
     }
 
-    pub(crate) fn wave_feedback(&self, batch_id: Option<&str>) -> RequestBuilder {
-        let mut path = format!("rotor/station/{MY_WAVE_STATION}/feedback");
+    pub(crate) fn station_feedback(
+        &self,
+        id: &StationId,
+        batch_id: Option<&str>,
+    ) -> RequestBuilder {
+        let mut path = station_path(id, "feedback");
         if let Some(batch_id) = batch_id {
             path.push_str("?batch-id=");
             path.push_str(&escape(batch_id));
         }
 
         self.post(&path)
+    }
+
+    pub(crate) fn station_settings(&self, id: &StationId) -> RequestBuilder {
+        self.post(&station_path(id, "settings3"))
+    }
+
+    pub(crate) fn new_radio_session(&self) -> RequestBuilder {
+        self.post("rotor/session/new")
+    }
+
+    pub(crate) fn radio_session_tracks(&self, id: &str) -> RequestBuilder {
+        self.post(&format!("rotor/session/{}/tracks", escape(id)))
+    }
+
+    pub(crate) fn radio_session_feedback(&self, id: &str) -> RequestBuilder {
+        self.post(&format!("rotor/session/{}/feedback", escape(id)))
     }
 
     pub(crate) fn download_info(&self, id: &str) -> RequestBuilder {
@@ -427,6 +457,10 @@ fn lyrics_url(id: &str, format: &str, timestamp: u64) -> Url {
     )
     // ohmyrust:allow PROD_UNWRAP reason="API_URL is a valid constant and the id is escaped, parsing cannot fail"
     .expect("the base URL is valid")
+}
+
+fn station_path(id: &StationId, rest: &str) -> String {
+    format!("rotor/station/{}/{rest}", escape(&id.to_string()))
 }
 
 /// Escape a value for a URL path or query, so that `/`, `&` or `#` in it does not
@@ -627,12 +661,20 @@ mod tests {
             "GET tracks/1%2F..%2F2%3Fa%3Db%23c"
         );
         assert_eq!(
-            sent(endpoints().wave_tracks(Some("1:2&x=y"))),
+            sent(endpoints().station_tracks(&StationId::my_wave(), Some("1:2&x=y"))),
             "GET rotor/station/user:onyourwave/tracks?settings2=true&queue=1:2%26x%3Dy"
         );
         assert_eq!(
-            sent(endpoints().wave_feedback(Some("a&b"))),
+            sent(endpoints().station_feedback(&StationId::my_wave(), Some("a&b"))),
             "POST rotor/station/user:onyourwave/feedback?batch-id=a%26b"
+        );
+        assert_eq!(
+            sent(endpoints().station(&StationId::genre("a/b?c"))),
+            "GET rotor/station/genre:a%2Fb%3Fc/info"
+        );
+        assert_eq!(
+            sent(endpoints().radio_session_tracks("../x")),
+            "POST rotor/session/..%2Fx/tracks"
         );
     }
 
