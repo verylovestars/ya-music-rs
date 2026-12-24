@@ -14,6 +14,9 @@ const TRACK: &str = "20599729";
 /// "Moon Trip Radio" by Clams Casino.
 const ALBUM: u64 = 9_018_708;
 
+/// Kasta.
+const ARTIST: u64 = 41126;
+
 async fn authenticated() -> Option<Client> {
     let token = AccessToken::from_env().expect("the environment is readable")?;
     let client = Client::authenticated(&token).expect("a token builds a client");
@@ -132,4 +135,44 @@ async fn liking_then_unliking_an_album_restores_the_library() {
     );
 
     println!("round trip confirmed: album {ALBUM} liked, seen, unliked, and gone");
+}
+
+#[tokio::test]
+#[ignore = "mutates the real account's library, so run deliberately"]
+async fn artist_reactions_can_be_set_and_taken_back() {
+    let Some(client) = authenticated().await else {
+        println!("skipped: YM_TOKEN is not set");
+        return;
+    };
+
+    let liked = client.likes_snapshot().await.expect("the collection");
+    let disliked = client.disliked_artists().await.expect("the dislikes");
+    if liked.artist_ids.contains(&ARTIST) || disliked.iter().any(|artist| artist.id == ARTIST) {
+        println!("skipped: the account already has an opinion on artist {ARTIST}");
+        return;
+    }
+
+    let like = client.like_artist(ARTIST).await;
+    let while_liked = client.likes_snapshot().await;
+    let unlike = client.unlike_artist(ARTIST).await;
+
+    let dislike = client.dislike_artist(ARTIST).await;
+    let while_disliked = client.disliked_artists().await;
+    let undislike = client.undislike_artist(ARTIST).await;
+
+    let liked_after = client.likes_snapshot().await.expect("the collection");
+    let disliked_after = client.disliked_artists().await.expect("the dislikes");
+
+    like.expect("like_artist succeeds");
+    unlike.expect("unlike_artist succeeds");
+    dislike.expect("dislike_artist succeeds");
+    undislike.expect("undislike_artist succeeds");
+
+    let while_liked = while_liked.expect("the collection while liked");
+    assert!(while_liked.artist_ids.contains(&ARTIST));
+    let while_disliked = while_disliked.expect("the dislikes while disliked");
+    assert!(while_disliked.iter().any(|artist| artist.id == ARTIST));
+
+    assert!(!liked_after.artist_ids.contains(&ARTIST));
+    assert!(disliked_after.iter().all(|artist| artist.id != ARTIST));
 }

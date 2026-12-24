@@ -672,6 +672,10 @@ mod tests {
             Err(Error::AccountNotLoaded)
         ));
         assert!(matches!(
+            client.dislike_artist(41_126).await,
+            Err(Error::AccountNotLoaded)
+        ));
+        assert!(matches!(
             client
                 .unlike_playlist(PlaylistId {
                     owner_uid: 692_529_388,

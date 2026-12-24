@@ -54,7 +54,7 @@ const ESCAPED: AsciiSet = NON_ALPHANUMERIC
     .remove(b'~')
     .remove(b':');
 
-/// What an account can think of a track.
+/// What an account can think of a track or an artist.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Reaction {
     Like,
@@ -62,7 +62,7 @@ pub(crate) enum Reaction {
 }
 
 impl Reaction {
-    /// The path segment of the list that holds the tracks.
+    /// The path segment of the lists that hold the items.
     const fn path_segment(self) -> &'static str {
         match self {
             Self::Like => "likes",
@@ -167,6 +167,30 @@ impl Endpoints {
             reaction.path_segment()
         ))
         .form(&[("track-ids", track_id)])
+    }
+
+    pub(crate) fn disliked_artists(&self, account_uid: u64) -> RequestBuilder {
+        self.get(&format!("users/{account_uid}/dislikes/artists"))
+    }
+
+    /// Set a reaction to an artist, or take it back.
+    pub(crate) fn set_artist_reaction(
+        &self,
+        account_uid: u64,
+        artist_id: u64,
+        reaction: Reaction,
+        toggle: Toggle,
+    ) -> RequestBuilder {
+        let verb = match toggle {
+            Toggle::Add => "add-multiple",
+            Toggle::Remove => "remove",
+        };
+
+        self.post(&format!(
+            "users/{account_uid}/{}/artists/{verb}",
+            reaction.path_segment()
+        ))
+        .form(&[("artist-ids", artist_id)])
     }
 
     /// Like or unlike an album or a playlist.
@@ -552,6 +576,20 @@ mod tests {
         assert_eq!(
             edit(Reaction::Dislike, Toggle::Remove),
             "POST users/1/dislikes/tracks/remove track-ids=2"
+        );
+    }
+
+    #[test]
+    fn artist_reactions_are_edited_at_their_own_paths() {
+        let edit = |reaction, toggle| sent(endpoints().set_artist_reaction(1, 2, reaction, toggle));
+
+        assert_eq!(
+            edit(Reaction::Like, Toggle::Add),
+            "POST users/1/likes/artists/add-multiple artist-ids=2"
+        );
+        assert_eq!(
+            edit(Reaction::Dislike, Toggle::Remove),
+            "POST users/1/dislikes/artists/remove artist-ids=2"
         );
     }
 

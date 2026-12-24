@@ -1,8 +1,9 @@
-//! Reactions and likes on tracks, albums and playlists.
+//! Reactions and likes on tracks, artists, albums and playlists.
 
 use super::Client;
 use crate::endpoints::{LikeTarget, Reaction, Toggle};
 use crate::error::Error;
+use crate::library::{Artist, WireArtistDetail};
 use crate::track::ReactedTracks;
 use crate::tracklist::PlaylistId;
 
@@ -59,6 +60,53 @@ impl Client {
                 .set_track_reaction(self.account_uid()?, track_id, reaction, toggle);
 
         self.submit(request, "the track reaction").await
+    }
+
+    /// The artists the account dislikes, in the service's order.
+    ///
+    /// The liked ones are in [`Client::likes_snapshot`].
+    pub async fn disliked_artists(&self) -> Result<Vec<Artist>, Error> {
+        let request = self.endpoints.disliked_artists(self.account_uid()?);
+        let answered: Vec<WireArtistDetail> = self.fetch(request, "the disliked artists").await?;
+
+        Ok(answered.iter().filter_map(Artist::from_wire).collect())
+    }
+
+    /// Add an artist to the account's liked artists.
+    pub async fn like_artist(&self, id: u64) -> Result<(), Error> {
+        self.set_artist_reaction(id, Reaction::Like, Toggle::Add)
+            .await
+    }
+
+    /// Remove an artist from the account's liked artists.
+    pub async fn unlike_artist(&self, id: u64) -> Result<(), Error> {
+        self.set_artist_reaction(id, Reaction::Like, Toggle::Remove)
+            .await
+    }
+
+    /// Dislike an artist, so that the service stops recommending them.
+    pub async fn dislike_artist(&self, id: u64) -> Result<(), Error> {
+        self.set_artist_reaction(id, Reaction::Dislike, Toggle::Add)
+            .await
+    }
+
+    /// Remove a dislike from an artist.
+    pub async fn undislike_artist(&self, id: u64) -> Result<(), Error> {
+        self.set_artist_reaction(id, Reaction::Dislike, Toggle::Remove)
+            .await
+    }
+
+    async fn set_artist_reaction(
+        &self,
+        id: u64,
+        reaction: Reaction,
+        toggle: Toggle,
+    ) -> Result<(), Error> {
+        let request = self
+            .endpoints
+            .set_artist_reaction(self.account_uid()?, id, reaction, toggle);
+
+        self.submit(request, "the artist reaction").await
     }
 
     /// Add an album to the account's liked albums.
