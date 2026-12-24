@@ -34,6 +34,13 @@ bundled-runtime = ["tokio/rt-multi-thread"]
 keyring = ["dep:keyring"]
 # `Config::from_env` also loads a `.env` file.
 dotenv = ["dep:dotenvy"]
+# `ynison`: see and control what plays on the account's devices.
+ynison = [
+    "dep:futures-util",
+    "dep:tokio-tungstenite",
+    "tokio/macros",
+    "tokio/time",
+]
 
 [dependencies]
 thiserror = "2.0"
@@ -42,6 +49,10 @@ keyring = { version = "4.1", optional = true }
 
 reqwest = { version = "0.13", features = ["json", "form"] }
 percent-encoding = "2.3"
+
+# `reqwest` does the handshake, so no TLS features are needed here.
+futures-util = { version = "0.3", default-features = false, features = ["sink"], optional = true }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"], optional = true }
 
 # Stream URLs have to be signed.
 base64 = "0.22"
@@ -55,4 +66,4 @@ serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0"
 
 [dev-dependencies]
-tokio = { version = "1.48.0", features = ["rt", "macros", "time", "fs"] }
+tokio = { version = "1.48.0", features = ["rt", "macros", "time", "fs", "net"] }

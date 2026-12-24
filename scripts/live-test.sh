@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 if [[ $# -eq 0 ]]; then
-    set -- live_catalog live_stream live_likes
+    set -- live_catalog live_stream live_likes live_ynison
 fi
 
 targets=()
@@ -42,4 +42,4 @@ if [[ -z "$YM_TOKEN" ]]; then
 fi
 export YM_TOKEN
 
-exec cargo test --no-fail-fast "${targets[@]}" -- --ignored --nocapture
+exec cargo test --features ynison --no-fail-fast "${targets[@]}" -- --ignored --nocapture

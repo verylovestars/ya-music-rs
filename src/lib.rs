@@ -44,6 +44,8 @@ mod track;
 mod tracklist;
 mod wave;
 mod wire;
+#[cfg(feature = "ynison")]
+pub mod ynison;
 
 pub use account::Account;
 pub use auth::{DeviceFlow, DeviceGrant, GrantStatus};

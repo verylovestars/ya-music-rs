@@ -58,6 +58,24 @@ where
     Ok(future.await)
 }
 
+/// Start a future on this crate's tokio runtime and do not wait for it.
+#[cfg(all(feature = "ynison", feature = "bundled-runtime"))]
+pub(crate) fn spawn(future: impl Future<Output = ()> + Send + 'static) -> Result<(), Error> {
+    bundled::runtime()?.spawn(future);
+
+    Ok(())
+}
+
+/// Start a future on the caller's tokio runtime and do not wait for it.
+#[cfg(all(feature = "ynison", not(feature = "bundled-runtime")))]
+pub(crate) fn spawn(future: impl Future<Output = ()> + Send + 'static) -> Result<(), Error> {
+    tokio::runtime::Handle::try_current()
+        .map_err(|error| Error::Runtime(std::io::Error::other(error)))?
+        .spawn(future);
+
+    Ok(())
+}
+
 #[cfg(all(test, feature = "bundled-runtime"))]
 mod tests {
     use std::pin::pin;

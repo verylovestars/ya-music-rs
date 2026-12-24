@@ -63,6 +63,10 @@ pub enum Error {
     /// completed.
     #[error("the network runtime failed")]
     Runtime(#[source] io::Error),
+
+    /// A live connection, such as Ynison, is down or ended.
+    #[error("the live connection is down: {0}")]
+    Disconnected(String),
 }
 
 impl From<reqwest::Error> for Error {
@@ -139,7 +143,7 @@ impl From<&Error> for SignInFailure {
             Error::InvalidCredentials => Self::InvalidCredentials,
             Error::SessionExpired | Error::SignInExpired => Self::Expired,
             Error::SignInDenied => Self::Denied,
-            Error::Network(_) => Self::Network,
+            Error::Network(_) | Error::Disconnected(_) => Self::Network,
             Error::Configuration(_) => Self::Configuration,
             Error::AccountRequired
             | Error::AccountNotLoaded

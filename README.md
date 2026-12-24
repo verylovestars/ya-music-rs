@@ -5,14 +5,17 @@ Unofficial [Yandex Music](https://music.yandex.ru) client for Rust.
 This project is not affiliated with Yandex. The API is undocumented and can
 change without notice.
 
-- Device sign-in (OAuth): the user confirms a code on the Yandex page.
+- Device sign-in (OAuth): the user confirms a code on the Yandex page. Tokens can be
+  refreshed.
 - Search by section and page, with correct escaping of the query.
 - Track lookup, single or batched.
-- Library: like and dislike tracks, like albums and playlists, read artists,
-  albums and playlists, create and edit playlists.
-- Catalog: lyrics, similar tracks, artist track and album pages, search
-  suggestions.
-- My Wave batches and feedback, personal playlists, play history, genres.
+- Library: like and dislike tracks and artists, like albums and playlists, read
+  artists, albums and playlists, create and edit playlists.
+- Catalog: lyrics, similar tracks and artists, artist overview, track and album
+  pages, the chart, search suggestions.
+- Radio: My Wave, every other station, and radio sessions from any mix of seeds.
+- Personal playlists, play history, genres.
+- Ynison: see what plays on the account's devices, and control it (optional).
 - Playback: access level, signed stream URLs with quality selection, and
   cover URLs and images.
 - Tolerant response models: one odd entry does not fail the whole answer.
@@ -62,13 +65,19 @@ This crate does not include an OAuth client pair. See `.env.example`:
 | Tracks | `track`, `tracks`, `similar_tracks`, `lyrics` (plain or LRC) |
 | Search | `search` (pages `0..=LAST_SEARCH_PAGE`), `search_suggestions` |
 | Playback | `playback`, `playback_access`, `stream_source` (`StreamQuality::Lossless` for FLAC) |
-| Likes | `likes_snapshot`, `liked_track_ids`, `disliked_track_ids`, `like_track`, `unlike_track`, `dislike_track`, `undislike_track`, `like_album`, `unlike_album`, `like_playlist`, `unlike_playlist` |
-| Catalog | `artists`, `artist_tracks`, `artist_albums`, `albums`, `playlists`, `own_playlists` |
+| Likes | `likes_snapshot`, `liked_track_ids`, `disliked_track_ids`, `disliked_artists`, `like_track`, `unlike_track`, `dislike_track`, `undislike_track`, `like_artist`, `unlike_artist`, `dislike_artist`, `undislike_artist`, `like_album`, `unlike_album`, `like_playlist`, `unlike_playlist` |
+| Catalog | `artists`, `artist_overview`, `similar_artists`, `artist_tracks`, `artist_albums`, `chart`, `albums`, `playlists`, `own_playlists` |
 | Playlist editing | `create_playlist`, `rename_playlist`, `set_playlist_visibility`, `delete_playlist`, `add_playlist_tracks`, `insert_playlist_tracks`, `remove_playlist_tracks` |
 | Discovery | `personal_playlists`, `recent_tracklists`, `tracklist`, `genres` |
 | My Wave | `wave_batch`, `send_wave_feedback` |
+| Stations | `stations`, `station`, `station_batch`, `send_station_feedback`, `set_station_settings` |
+| Radio sessions | `start_radio`, `radio_batch`, `send_radio_feedback` |
 
-`Client::builder()` sets a token and a `Proxy`.
+`Client::builder()` sets a token and a `Proxy`. `DeviceFlow::refresh` renews an
+expired token.
+
+With the `ynison` feature, `ynison::Remote` has `state`, `changed`, `pause`,
+`resume`, `next_track`, `previous_track`, `set_volume` and `set_device_volume`.
 
 Free functions: `cover_url`, `fetch_cover`, `liked_tracks_url`. Full docs are
 on [docs.rs](https://docs.rs/ya-music).
@@ -78,7 +87,8 @@ on [docs.rs](https://docs.rs/ya-music).
 | Feature | Default | Effect |
 | --- | --- | --- |
 | `bundled-runtime` | yes | Runs requests on a small internal tokio runtime, so you can await from any executor. Without it, call from inside tokio. |
-| `keyring` | no | `TokenStore`: keeps the token in the OS keychain. |
+| `keyring` | no | `TokenStore`: keeps the tokens in the OS keychain. |
+| `ynison` | no | `ynison::Remote`: a remote control for the account's devices. |
 | `dotenv` | no | `Config::from_env` and `AccessToken::from_env` also load a `.env` file. |
 
 ## Tests
@@ -93,10 +103,13 @@ token is read from `YM_TOKEN`. Run them with `cargo test -- --ignored --nocaptur
 or add `--features dotenv` before the first `--` to read `YM_TOKEN` from `.env`:
 
 - `tests/live_stream.rs`: resolves stream URLs against the real service.
-- `tests/live_likes.rs`: likes and unlikes a track, then restores the library.
-- `tests/live_catalog.rs`: similar tracks, suggestions and artist pages
-  (anonymous), lyrics and lossless, and a playlist that it creates, edits and
-  deletes.
+- `tests/live_likes.rs`: likes and unlikes a track, an album and an artist, then
+  restores the library.
+- `tests/live_catalog.rs`: similar tracks, suggestions, artists, stations and the
+  chart (anonymous), lyrics, lossless and a radio session, and a playlist that it
+  creates, edits and deletes.
+- `tests/live_ynison.rs`: reads the Ynison session and controls nothing. Needs
+  `--features ynison`.
 - the probes in `src/client/probes.rs`: read-only, print the shape of live
   responses (not their content).
 
