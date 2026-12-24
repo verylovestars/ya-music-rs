@@ -7,9 +7,12 @@ change without notice.
 
 - Device sign-in (OAuth): the user confirms a code on the Yandex page.
 - Search by section and page, with correct escaping of the query.
-- Library: likes, dislikes, albums, artists, playlists.
+- Track lookup, single or batched.
+- Library: like and dislike tracks, like albums and playlists, read artists,
+  albums and playlists, create playlists.
 - My Wave batches and feedback, personal playlists, play history, genres.
-- Stream URLs with quality selection, and cover images.
+- Playback: access level, signed stream URLs with quality selection, and
+  cover URLs and images.
 - Tolerant response models: one odd entry does not fail the whole answer.
 
 ## Install
@@ -44,7 +47,25 @@ let liked = client.liked_track_ids().await?;
 # }
 ```
 
-This crate does not include an OAuth client pair. See `.env.example`.
+This crate does not include an OAuth client pair. See `.env.example`:
+`YM_CLIENT_ID` and `YM_CLIENT_SECRET` are required, and `YM_DEVICE_NAME`
+(the name shown on the confirmation page) is optional.
+
+## API overview
+
+| Area | `Client` methods |
+| --- | --- |
+| Account | `account` |
+| Tracks | `track`, `tracks` |
+| Search | `search` (pages `0..=LAST_SEARCH_PAGE`) |
+| Playback | `playback`, `playback_access`, `stream_source` |
+| Likes | `likes_snapshot`, `liked_track_ids`, `disliked_track_ids`, `like_track`, `unlike_track`, `dislike_track`, `undislike_track`, `like_album`, `unlike_album`, `like_playlist`, `unlike_playlist` |
+| Catalog | `artists`, `albums`, `playlists`, `own_playlists`, `create_playlist` |
+| Discovery | `personal_playlists`, `recent_tracklists`, `tracklist`, `genres` |
+| My Wave | `wave_batch`, `send_wave_feedback` |
+
+Free functions: `cover_url`, `fetch_cover`, `liked_tracks_url`. Full docs are
+on [docs.rs](https://docs.rs/ya-music).
 
 ## Features
 
