@@ -293,7 +293,7 @@ async fn the_wizard_offers_artists() {
         grid.iter().map(|cell| cell.position).collect::<Vec<_>>()
     );
 
-    // The full grid alone got no artists, so also ask for an empty row.
+    // The service only fills empty cells: a full grid gets no artists.
     let next_row = grid.iter().map(|cell| cell.position.y).max().unwrap_or(0) + 1;
     let mut columns: Vec<i32> = grid.iter().map(|cell| cell.position.x).collect();
     columns.sort_unstable();
@@ -308,4 +308,5 @@ async fn the_wizard_offers_artists() {
         .await
         .expect("similar artists");
     println!("wizard similar: {} artists", similar.artists.len());
+    assert!(!similar.artists.is_empty(), "the empty row was not filled");
 }

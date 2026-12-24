@@ -52,6 +52,7 @@ impl Client {
     /// Artists similar to those in the grid. Needs a token.
     ///
     /// `grid` holds the artists shown, and the cells to fill, which name no artist.
+    /// Without a cell to fill, the answer has no artists.
     pub async fn wizard_similar_artists(
         &self,
         grid: &[WizardCell],
