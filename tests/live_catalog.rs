@@ -12,9 +12,13 @@ const TRACK: &str = "20599729";
 /// `None` when `YM_TOKEN` is not set. Panics when it is set but does not sign in, so
 /// that a bad token does not pass for a signed-out session.
 async fn authenticated() -> Option<(Client, Account)> {
-    let token = std::env::var("YM_TOKEN").ok()?;
-    let token = AccessToken::new(token.trim());
-    assert!(!token.is_blank(), "YM_TOKEN is set but empty");
+    let Some(token) = AccessToken::from_env().expect("the environment is readable") else {
+        assert!(
+            std::env::var_os("YM_TOKEN").is_none(),
+            "YM_TOKEN is set but empty"
+        );
+        return None;
+    };
 
     let client = Client::authenticated(&token).expect("a token builds a client");
     let account = client.account().await.expect("YM_TOKEN is accepted");

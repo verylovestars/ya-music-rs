@@ -78,14 +78,15 @@ on [docs.rs](https://docs.rs/ya-music).
 | --- | --- | --- |
 | `bundled-runtime` | yes | Runs requests on a small internal tokio runtime, so you can await from any executor. Without it, call from inside tokio. |
 | `keyring` | no | `TokenStore`: keeps the token in the OS keychain. |
-| `dotenv` | no | `Config::from_env` also loads a `.env` file. |
+| `dotenv` | no | `Config::from_env` and `AccessToken::from_env` also load a `.env` file. |
 
 ## Tests
 
 `cargo test` needs no network. It also compiles the usage example above.
 
 The `#[ignore]`d tests need the network, and most of them a real account whose
-token is read from `YM_TOKEN`. Run them with `cargo test -- --ignored --nocapture`:
+token is read from `YM_TOKEN`. Run them with `cargo test -- --ignored --nocapture`,
+or add `--features dotenv` before the first `--` to read `YM_TOKEN` from `.env`:
 
 - `tests/live_stream.rs`: resolves stream URLs against the real service.
 - `tests/live_likes.rs`: likes and unlikes a track, then restores the library.

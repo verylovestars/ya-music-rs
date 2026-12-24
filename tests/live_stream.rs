@@ -9,7 +9,7 @@ use ya_music::{AccessToken, Client, StreamQuality};
 const TRACK: &str = "20599729";
 
 fn authenticated() -> Option<Client> {
-    let token = std::env::var("YM_TOKEN").map(AccessToken::new).ok()?;
+    let token = AccessToken::from_env().expect("the environment is readable")?;
     Client::authenticated(&token).ok()
 }
 

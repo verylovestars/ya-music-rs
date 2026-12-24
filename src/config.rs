@@ -33,7 +33,6 @@ impl Config {
     ///
     /// With the `dotenv` feature, a `.env` file is loaded first if present.
     pub fn from_env() -> Result<Self, Error> {
-        #[cfg(feature = "dotenv")]
         load_dotenv()?;
 
         Ok(Self {
@@ -62,9 +61,9 @@ impl fmt::Debug for Config {
     }
 }
 
-/// A missing `.env` file is fine, but one that cannot be read is not.
+/// Load a `.env` file. A missing one is fine, but one that cannot be read is not.
 #[cfg(feature = "dotenv")]
-fn load_dotenv() -> Result<(), Error> {
+pub(crate) fn load_dotenv() -> Result<(), Error> {
     match dotenvy::dotenv() {
         Err(error) if !error.not_found() => Err(Error::Configuration(format!(
             "the .env file could not be loaded: {error}"
@@ -73,7 +72,15 @@ fn load_dotenv() -> Result<(), Error> {
     }
 }
 
-fn optional_var(name: &str) -> Result<Option<String>, Error> {
+/// Without the `dotenv` feature there is nothing to load.
+#[cfg(not(feature = "dotenv"))]
+#[allow(clippy::unnecessary_wraps)]
+pub(crate) const fn load_dotenv() -> Result<(), Error> {
+    Ok(())
+}
+
+/// The variable's value. A blank one counts as unset.
+pub(crate) fn optional_var(name: &str) -> Result<Option<String>, Error> {
     match env::var(name) {
         Ok(value) => Ok(Some(value).filter(|value| !value.trim().is_empty())),
         Err(VarError::NotPresent) => Ok(None),

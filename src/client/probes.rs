@@ -15,7 +15,7 @@ use crate::stream::{DownloadInfo, FileInfoResult};
 #[tokio::test]
 #[ignore = "needs the network and a token in YM_TOKEN"]
 async fn probe_what_the_library_endpoints_answer() {
-    let Ok(token) = std::env::var("YM_TOKEN").map(AccessToken::new) else {
+    let Some(token) = AccessToken::from_env().expect("the environment is readable") else {
         println!("skipped: YM_TOKEN is not set");
         return;
     };
@@ -104,7 +104,7 @@ fn outline(value: &Value, depth: usize, max_depth: usize) -> String {
 #[tokio::test]
 #[ignore = "needs the network and a token in YM_TOKEN"]
 async fn probe_what_the_service_offers() {
-    let Ok(token) = std::env::var("YM_TOKEN").map(AccessToken::new) else {
+    let Some(token) = AccessToken::from_env().expect("the environment is readable") else {
         println!("skipped: YM_TOKEN is not set");
         return;
     };
@@ -145,7 +145,7 @@ async fn probe_what_the_service_offers() {
 #[tokio::test]
 #[ignore = "needs the network and a token in YM_TOKEN"]
 async fn probe_what_the_landing_feed_names_as_a_cover() {
-    let Ok(token) = std::env::var("YM_TOKEN").map(AccessToken::new) else {
+    let Some(token) = AccessToken::from_env().expect("the environment is readable") else {
         println!("skipped: YM_TOKEN is not set");
         return;
     };
@@ -192,7 +192,7 @@ async fn probe_what_the_landing_feed_names_as_a_cover() {
 #[tokio::test]
 #[ignore = "needs the network and a token in YM_TOKEN"]
 async fn probe_what_the_collection_endpoints_answer() {
-    let Ok(token) = std::env::var("YM_TOKEN").map(AccessToken::new) else {
+    let Some(token) = AccessToken::from_env().expect("the environment is readable") else {
         println!("skipped: YM_TOKEN is not set");
         return;
     };

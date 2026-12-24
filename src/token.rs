@@ -1,5 +1,8 @@
 use std::fmt;
 
+use crate::config::{load_dotenv, optional_var};
+use crate::error::Error;
+
 /// An OAuth access token. `Debug` does not print it.
 #[derive(Clone, PartialEq, Eq)]
 pub struct AccessToken(String);
@@ -8,6 +11,17 @@ impl AccessToken {
     /// Wrap a raw token.
     pub fn new(value: impl Into<String>) -> Self {
         Self(value.into())
+    }
+
+    /// Read `YM_TOKEN`, without surrounding whitespace. `None` when it is unset or
+    /// blank.
+    ///
+    /// With the `dotenv` feature, a `.env` file is loaded first if present. A
+    /// variable that is already set wins over the file.
+    pub fn from_env() -> Result<Option<Self>, Error> {
+        load_dotenv()?;
+
+        Ok(optional_var("YM_TOKEN")?.map(|value| Self::new(value.trim())))
     }
 
     /// The raw token.

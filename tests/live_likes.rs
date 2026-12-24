@@ -15,7 +15,7 @@ const TRACK: &str = "20599729";
 const ALBUM: u64 = 9_018_708;
 
 async fn authenticated() -> Option<Client> {
-    let token = std::env::var("YM_TOKEN").map(AccessToken::new).ok()?;
+    let token = AccessToken::from_env().expect("the environment is readable")?;
     let client = Client::authenticated(&token).ok()?;
     client.account().await.ok()?;
     Some(client)
